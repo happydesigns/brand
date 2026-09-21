@@ -34,7 +34,7 @@
     "pretypecheck": "pnpm generate:layer",
     "typecheck": "node scripts/run-docs-check.mjs typecheck docs",
     "verify": "pnpm lint && pnpm test && pnpm typecheck && pnpm test:e2e && pnpm build && pnpm test:e2e:production",
-    "prepare:studio": "id-studio-package --source vendor/id-6ab54d4.tgz --public-dir docs/public --sha256 f90c5f0aa25f272d71262a387eb904d309f0d28a51395bd0a8afbc1bedc42079",
+    "prepare:studio": "id-studio-package --source vendor/id-b30a252.tgz --public-dir docs/public --sha256 10041eac628a35711192d49f27cd9c186dad05e75f9a1fbea0bb8dd746b4804b",
     "verify:studio-export": "node scripts/verify-studio-export.mjs",
     "verify:consumer": "pnpm generate:layer && node scripts/verify-layer-consumer.mjs"
   },
@@ -47,7 +47,7 @@
     "@happydesigns/booking": "file:../booking",
     "@happydesigns/course": "file:../course/packages/course",
     "@happydesigns/course-nuxt": "file:../course/packages/nuxt",
-    "@happydesigns/id": "file:vendor/id-6ab54d4.tgz",
+    "@happydesigns/id": "file:vendor/id-b30a252.tgz",
     "@iconify-json/lucide": "^1.2.123",
     "@iconify-json/simple-icons": "^1.2.93",
     "@iconify-json/vscode-icons": "^1.2.61",

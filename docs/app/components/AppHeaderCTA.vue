@@ -3,12 +3,9 @@ const route = useRoute()
 </script>
 
 <template>
-  <UButton
+  <IdStudioLink
     v-if="!route.query.idPreview"
-    to="/studio?browse=true"
-    color="neutral"
-    variant="ghost"
-    icon="i-lucide-palette"
+    label=""
     aria-label="Open Brand Studio"
   />
 </template>

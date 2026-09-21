@@ -1,11 +1,13 @@
+import type { StudioHostConfig } from '@happydesigns/id'
+import { parseStudioDocument } from '@happydesigns/id/studio/core'
 import { happydesignsBrandGuide, happydesignsRuntimeAssets } from '../../src/brand/brand-guide'
 import { happydesignsBrandTheme } from '../../src/brand/brand-theme'
 import studioDocument from '../../src/brand/brand.studio.json'
 
 export default defineAppConfig({
   idStudio: {
-    packageAsset: '/studio-packages/id-0.1.0-f90c5f0aa25f.tgz',
-    document: studioDocument,
+    packageAsset: '/studio-packages/id-0.1.0-10041eac628a.tgz',
+    document: parseStudioDocument(studioDocument),
     sourcePath: 'src/brand/brand.studio.json',
     home: '/',
     documentation: '/docs/guide/overview',
@@ -14,7 +16,7 @@ export default defineAppConfig({
       logo: { kind: 'wordmark', light: '/logos/happydesigns-wordmark.svg', dark: '/logos/happydesigns-wordmark-inverse.svg' }
     },
     templates: { docs: { label: 'Docs', owner: 'docus', route: '/docs/guide/overview', routePrefix: '/docs/guide' } }
-  },
+  } satisfies StudioHostConfig,
   ui: {
     icons: {
       loading: 'i-lucide-refresh-cw',

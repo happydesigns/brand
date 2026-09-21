@@ -38,6 +38,8 @@ The public root layer registers `@nuxt/ui` and adds only happydesigns theme data
 
 Docus owns the guide's framework CSS entry. `docs/app/app.css` imports the same public brand fragment. Guide-specific layout CSS stays under `docs/`; it is not shipped as product layout behavior. Native root app config supplies the theme once; the docs app adds only its integration overrides and guide/Studio data.
 
+The Studio host configuration is checked against ID's `StudioHostConfig`; its portable document is validated before use. The header consumes `IdStudioLink`, with only the host-specific preview-frame visibility rule kept locally. ID is pinned to a reviewed archive and prepared by its shared CLI; the guide does not implement a second package-copy or Studio-link mechanism.
+
 The Docus application extends the public root layer, the optional `@happydesigns/id/studio` and `@happydesigns/id/guide` add-ons, and Docus. The guide add-on contributes neutral documentation components such as example frames and install surfaces; it is not part of the production brand layer.
 
 ```text
