@@ -42,12 +42,15 @@ importers:
       '@happydesigns/booking':
         specifier: file:../booking
         version: file:../booking(50e64281f6d7d01407378a7f71f4b40d)
+      '@happydesigns/course':
+        specifier: file:../course/packages/course
+        version: file:../course/packages/course(shiki@4.3.1)
       '@happydesigns/course-nuxt':
         specifier: file:../course/packages/nuxt
-        version: file:../course/packages/nuxt(1c088a1f844ca7040d4d4d8a2ceffe6b)
+        version: file:../course/packages/nuxt(0a2603ebd5966469da8117c7c06c2626)
       '@happydesigns/id':
-        specifier: file:..\id
-        version: file:../id(ab5103860f45f436a3f85898d70dfe55)
+        specifier: file:vendor/id-6ab54d4.tgz
+        version: file:vendor/id-6ab54d4.tgz(ab5103860f45f436a3f85898d70dfe55)
       '@iconify-json/lucide':
         specifier: ^1.2.123
         version: 1.2.123
@@ -990,6 +993,7 @@ packages:
     resolution: {directory: ../course/packages/nuxt, type: directory}
     engines: {node: ^22.19.0 || ^24.11.0 || >=26.0.0}
     peerDependencies:
+      '@happydesigns/course': ^0.1.0
       nuxt: ^4.5.0
 
   '@happydesigns/course@file:../course/packages/course':
@@ -997,8 +1001,10 @@ packages:
     engines: {node: '>=22.0.0'}
     hasBin: true
 
-  '@happydesigns/id@file:../id':
-    resolution: {directory: ../id, type: directory}
+  '@happydesigns/id@file:vendor/id-6ab54d4.tgz':
+    resolution: {integrity: sha512-t9ORijv4xoB0+qonTM8k+pvRDRXEQpGKtXiOXAdl0CUuIO0+mCl419IQ6Wtyb+mXA3O5E4e96tX+GJSt7GXS/w==, tarball: file:vendor/id-6ab54d4.tgz}
+    version: 0.1.0
+    hasBin: true
     peerDependencies:
       tailwindcss: ^4.0.0
 
@@ -1014,8 +1020,8 @@ packages:
       zod:
         optional: true
 
-  '@happydesigns/ui@0.19.3':
-    resolution: {integrity: sha512-NrWZC1QoXeCAegjjG0AybXwoLJFu/ZqvSW06sG+R+bFIywMgu4b0QZG2OWoSMXdSg2B3aT/MBJIleFTN7R8RCA==}
+  '@happydesigns/ui@0.20.0':
+    resolution: {integrity: sha512-2lYIKJjftTxv6+NTs6swUqeRenv4zfh1J845v+jXxopfDBJcXMDGaCa8g64F/jyFerSMuwoTfV5LTqWaJMYTYQ==}
     engines: {node: ^22.19.0 || ^24.11.0 || >=26.0.0}
     peerDependencies:
       tailwindcss: ^4.3.2
@@ -8957,12 +8963,12 @@ snapshots:
       - vite
       - webpack
 
-  '@happydesigns/course-nuxt@file:../course/packages/nuxt(1c088a1f844ca7040d4d4d8a2ceffe6b)':
+  '@happydesigns/course-nuxt@file:../course/packages/nuxt(0a2603ebd5966469da8117c7c06c2626)':
     dependencies:
       '@comark/nuxt': 0.6.2(patch_hash=2bf91b81566eaace73ded2cda54f2b848b3eac034d8d3249cd3a2722889679a8)(magic-string@1.3.1)(magicast@0.5.3)(nuxt@4.5.2(@babel/plugin-syntax-jsx@7.28.6(@babel/core@7.29.0))(@babel/plugin-syntax-typescript@7.29.7(@babel/core@7.29.0))(@oxc-project/types@0.144.0)(@parcel/watcher@2.5.6)(@types/node@25.6.0)(@vue/compiler-sfc@3.5.41)(better-sqlite3@12.11.1)(cac@7.0.0)(db0@0.3.4(better-sqlite3@12.11.1))(esbuild@0.27.7)(eslint@10.8.1(jiti@2.7.0))(ioredis@5.10.1)(lightningcss@1.33.0)(magicast@0.5.3)(optionator@0.9.4)(oxc-parser@0.141.0)(rolldown@1.2.4)(rollup-plugin-visualizer@7.0.1(rolldown@1.2.4)(rollup@4.62.2))(rollup@4.62.2)(srvx@0.11.22)(terser@5.46.1)(typescript@6.0.3)(vite@8.2.1(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.46.1)(yaml@2.9.0))(vue-tsc@3.3.10(typescript@6.0.3))(yaml@2.9.0))(oxc-parser@0.141.0)(rolldown@1.2.4)(shiki@4.3.1)(unplugin@3.3.0(esbuild@0.27.7)(rolldown@1.2.4)(rollup@4.62.2)(vite@8.2.1(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.46.1)(yaml@2.9.0)))(vue@3.5.41(typescript@6.0.3))
       '@happydesigns/course': file:../course/packages/course(shiki@4.3.1)
       '@happydesigns/nuxt-variants': 0.2.0(magic-string@1.3.1)(magicast@0.5.3)(oxc-parser@0.141.0)(rolldown@1.2.4)(unplugin@3.3.0(esbuild@0.27.7)(rolldown@1.2.4)(rollup@4.62.2)(vite@8.2.1(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.46.1)(yaml@2.9.0)))(vite@8.2.1(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.46.1)(yaml@2.9.0))(zod@4.6.2)
-      '@happydesigns/ui': 0.19.3(252cf3b07851dd4452d84533c81b8f6b)
+      '@happydesigns/ui': 0.20.0(252cf3b07851dd4452d84533c81b8f6b)
       '@iconify-json/lucide': 1.2.131
       '@nuxt/ui': 4.11.1(7b87ea9a24759ae5cf5f68fefeb84072)
       comark: 0.6.2(shiki@4.3.1)
@@ -9072,14 +9078,14 @@ snapshots:
       - rangi
       - shiki
 
-  '@happydesigns/id@file:../id(ab5103860f45f436a3f85898d70dfe55)':
+  '@happydesigns/id@file:vendor/id-6ab54d4.tgz(ab5103860f45f436a3f85898d70dfe55)':
     dependencies:
       '@nuxt/kit': 4.5.2(magic-string@1.3.1)(magicast@0.5.3)(oxc-parser@0.141.0)(rolldown@1.2.4)(unplugin@3.3.0(esbuild@0.27.7)(rolldown@1.2.4)(rollup@4.62.2)(vite@8.2.1(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.46.1)(yaml@2.9.0)))
       '@nuxt/schema': 4.5.2
-      '@nuxt/ui': 4.11.1(f6ac2651365f8e3891fbccd67dfd141e)
+      '@nuxt/ui': 4.11.1(7b87ea9a24759ae5cf5f68fefeb84072)
       nuxt: 4.5.2(@babel/plugin-syntax-jsx@7.28.6(@babel/core@7.29.0))(@babel/plugin-syntax-typescript@7.29.7(@babel/core@7.29.0))(@oxc-project/types@0.144.0)(@parcel/watcher@2.5.6)(@types/node@25.6.0)(@vue/compiler-sfc@3.5.41)(better-sqlite3@12.11.1)(cac@7.0.0)(db0@0.3.4(better-sqlite3@12.11.1))(esbuild@0.27.7)(eslint@10.8.1(jiti@2.7.0))(ioredis@5.10.1)(lightningcss@1.33.0)(magicast@0.5.3)(optionator@0.9.4)(oxc-parser@0.141.0)(rolldown@1.2.4)(rollup-plugin-visualizer@7.0.1(rolldown@1.2.4)(rollup@4.62.2))(rollup@4.62.2)(srvx@0.11.22)(terser@5.46.1)(typescript@6.0.3)(vite@8.2.1(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.46.1)(yaml@2.9.0))(vue-tsc@3.3.10(typescript@6.0.3))(yaml@2.9.0)
       tailwindcss: 4.3.3
-      zod: 4.4.3
+      zod: 4.6.2
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -9218,7 +9224,7 @@ snapshots:
       - unplugin
       - vite
 
-  '@happydesigns/ui@0.19.3(252cf3b07851dd4452d84533c81b8f6b)':
+  '@happydesigns/ui@0.20.0(252cf3b07851dd4452d84533c81b8f6b)':
     dependencies:
       '@happydesigns/nuxt-variants': 0.2.0(magic-string@1.3.1)(magicast@0.5.3)(oxc-parser@0.141.0)(rolldown@1.2.4)(unplugin@3.3.0(esbuild@0.27.7)(rolldown@1.2.4)(rollup@4.62.2)(vite@8.2.1(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.46.1)(yaml@2.9.0)))(vite@8.2.1(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.46.1)(yaml@2.9.0))(zod@4.6.2)
       '@iconify-json/heroicons': 1.2.3
@@ -9226,7 +9232,7 @@ snapshots:
       '@iconify-json/simple-icons': 1.2.93
       '@nuxt/content': 3.16.0(patch_hash=cc6a60f3fb8dda3763ef5395ed2206cc4c7fa30df629608abc609f89a7d91a89)(@oxc-project/types@0.144.0)(better-sqlite3@12.11.1)(esbuild@0.27.7)(magic-string@1.3.1)(magicast@0.5.3)(oxc-parser@0.141.0)(rolldown@1.2.4)(rollup@4.62.2)(vite@8.2.1(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.46.1)(yaml@2.9.0))
       '@nuxt/ui': 4.11.1(7b87ea9a24759ae5cf5f68fefeb84072)
-      '@vueuse/core': 14.3.0(vue@3.5.41(typescript@6.0.3))
+      '@vueuse/core': 14.4.0(vue@3.5.41(typescript@6.0.3))
       better-sqlite3: 12.11.1
       nuxt-studio: 1.7.0(db0@0.3.4(better-sqlite3@12.11.1))(ioredis@5.10.1)(magic-string@1.3.1)(magicast@0.5.3)(oxc-parser@0.141.0)(rolldown@1.2.4)(unplugin@3.3.0(esbuild@0.27.7)(rolldown@1.2.4)(rollup@4.62.2)(vite@8.2.1(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.46.1)(yaml@2.9.0)))(vue@3.5.41(typescript@6.0.3))
       tailwindcss: 4.3.3

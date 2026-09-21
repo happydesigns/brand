@@ -12,7 +12,8 @@
     "README.md"
   ],
   "exports": {
-    ".": "./nuxt.config.ts"
+    ".": "./nuxt.config.ts",
+    "./styles.css": "./app/assets/css/main.css"
   },
   "scripts": {
     "generate:layer": "vitest run --config scripts/vitest.generate.config.ts",
@@ -33,8 +34,9 @@
     "pretypecheck": "pnpm generate:layer",
     "typecheck": "node scripts/run-docs-check.mjs typecheck docs",
     "verify": "pnpm lint && pnpm test && pnpm typecheck && pnpm test:e2e && pnpm build && pnpm test:e2e:production",
-    "prepare:studio": "pnpm --dir ../id pack:studio && node scripts/copy-studio-package.mjs",
-    "verify:studio-export": "node scripts/verify-studio-export.mjs"
+    "prepare:studio": "id-studio-package --source vendor/id-6ab54d4.tgz --public-dir docs/public --sha256 f90c5f0aa25f272d71262a387eb904d309f0d28a51395bd0a8afbc1bedc42079",
+    "verify:studio-export": "node scripts/verify-studio-export.mjs",
+    "verify:consumer": "pnpm generate:layer && node scripts/verify-layer-consumer.mjs"
   },
   "dependencies": {
     "@nuxt/ui": "^4.11.1",
@@ -43,8 +45,9 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
     "@happydesigns/booking": "file:../booking",
+    "@happydesigns/course": "file:../course/packages/course",
     "@happydesigns/course-nuxt": "file:../course/packages/nuxt",
-    "@happydesigns/id": "file:..\\id",
+    "@happydesigns/id": "file:vendor/id-6ab54d4.tgz",
     "@iconify-json/lucide": "^1.2.123",
     "@iconify-json/simple-icons": "^1.2.93",
     "@iconify-json/vscode-icons": "^1.2.61",

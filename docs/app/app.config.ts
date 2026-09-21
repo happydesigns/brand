@@ -1,23 +1,10 @@
-import { createNuxtUiAppConfig } from '@happydesigns/id'
 import { happydesignsBrandGuide, happydesignsRuntimeAssets } from '../../src/brand/brand-guide'
 import { happydesignsBrandTheme } from '../../src/brand/brand-theme'
 import studioDocument from '../../src/brand/brand.studio.json'
 
-const happydesignsUiAppConfig = createNuxtUiAppConfig(happydesignsBrandTheme)
-type UiConfigWithIcons = NonNullable<typeof happydesignsUiAppConfig.ui> & {
-  icons?: Record<string, string>
-  prose?: {
-    codeTree?: {
-      slots?: Record<string, string>
-    }
-  }
-}
-
-const happydesignsUiConfig = (happydesignsUiAppConfig.ui ?? {}) as UiConfigWithIcons
-
 export default defineAppConfig({
   idStudio: {
-    packageAsset: '/studio-packages/id.tgz',
+    packageAsset: '/studio-packages/id-0.1.0-f90c5f0aa25f.tgz',
     document: studioDocument,
     sourcePath: 'src/brand/brand.studio.json',
     home: '/',
@@ -28,11 +15,8 @@ export default defineAppConfig({
     },
     templates: { docs: { label: 'Docs', owner: 'docus', route: '/docs/guide/overview', routePrefix: '/docs/guide' } }
   },
-  ...happydesignsUiAppConfig,
   ui: {
-    ...happydesignsUiConfig,
     icons: {
-      ...happydesignsUiConfig.icons,
       loading: 'i-lucide-refresh-cw',
       close: 'i-lucide-x',
       check: 'i-lucide-check',
@@ -45,11 +29,8 @@ export default defineAppConfig({
       system: 'i-lucide-monitor'
     },
     prose: {
-      ...happydesignsUiConfig.prose,
       codeTree: {
-        ...happydesignsUiConfig.prose?.codeTree,
         slots: {
-          ...happydesignsUiConfig.prose?.codeTree?.slots,
           root: 'overflow-hidden'
         }
       }

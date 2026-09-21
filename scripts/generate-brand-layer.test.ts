@@ -7,7 +7,6 @@ it('generates the public brand layer', () => {
   expect(Object.keys(createBrandLayerFiles())).toEqual([
     'app/app.config.ts',
     'app/brand.generated.json',
-    'app/assets/css/tokens.generated.css',
-    'app/assets/css/theme.generated.css'
+    'app/assets/css/brand.generated.css'
   ])
 })

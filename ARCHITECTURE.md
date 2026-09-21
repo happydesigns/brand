@@ -8,7 +8,7 @@ The runtime follows one directional path:
 
 1. `src/brand/brand.studio.json` owns identity data and the complete Nuxt UI theme.
 2. `src/brand/brand.ts` and `src/brand/brand-theme.ts` validate and expose that document.
-3. `scripts/brand-layer.ts` generates native `app/app.config.ts`, `app/brand.generated.json`, `tokens.generated.css` and `theme.generated.css`.
+3. `scripts/brand-layer.ts` calls ID's `createStudioRuntimeFiles(document, { styles: 'fragment' })` for native app config and CSS, and emits the brand's class-scanning metadata.
 4. The public layer applies those generated assets; the guide adds human-readable brand principles.
 5. The optional `@happydesigns/id/studio` layer renders shared Components and Landing scenes, capability-owned templates, and the real Docus guide routes. Draft changes stay local until reviewed Apply. The local development writer updates only the configured JSON source after a revision check; the source watcher regenerates native outputs. Public builds support downloads only.
 
@@ -34,7 +34,9 @@ A mechanism moves to `id` only after it is demonstrably brand-neutral. Visual ta
 
 ## Layer Composition
 
-The public root layer registers `@nuxt/ui` and adds only happydesigns theme data, generated CSS, assets, metadata, and brand primitives. A product extends `@happydesigns/brand` and receives native app config, CSS and components without the id runtime.
+The public root layer registers `@nuxt/ui` and adds only happydesigns theme data, assets, metadata, and brand primitives. A product extends `@happydesigns/brand` for native app config and components and explicitly imports `@happydesigns/brand/styles.css` after Tailwind and Nuxt UI. The fragment owns no framework entry; the root does not auto-register CSS. ID is needed only when authoring or generating the layer.
+
+Docus owns the guide's framework CSS entry. `docs/app/app.css` imports the same public brand fragment. Guide-specific layout CSS stays under `docs/`; it is not shipped as product layout behavior. Native root app config supplies the theme once; the docs app adds only its integration overrides and guide/Studio data.
 
 The Docus application extends the public root layer, the optional `@happydesigns/id/studio` and `@happydesigns/id/guide` add-ons, and Docus. The guide add-on contributes neutral documentation components such as example frames and install surfaces; it is not part of the production brand layer.
 

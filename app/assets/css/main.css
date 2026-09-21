@@ -1,10 +1,8 @@
-@import "tailwindcss";
-@import "@nuxt/ui";
+/* Import after Tailwind and Nuxt UI in the consuming application's CSS entry. */
+@import "./brand.generated.css";
 
 @source "../../brand.generated.json";
-
-@import "./tokens.generated.css";
-@import "./theme.generated.css";
+@source "../../components";
 
 @theme static {
   --container-8xl: 90rem;
@@ -80,14 +78,4 @@ body {
 .prose a {
   text-decoration-color: var(--color-coral-500);
   text-underline-offset: 0.18em;
-}
-
-@media (min-width: 1024px) and (max-width: 1439px) {
-  .docs-layout > [data-slot='root'] > [data-slot='center'] > [data-slot='root'] > [data-slot='right'] {
-    display: none;
-  }
-
-  .docs-layout > [data-slot='root'] > [data-slot='center'] > [data-slot='root'] > [data-slot='center'] {
-    grid-column: span 10 / span 10;
-  }
 }

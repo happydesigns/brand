@@ -2,7 +2,6 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const layerDir = dirname(fileURLToPath(import.meta.url))
-const brandCss = join(layerDir, 'app/assets/css/main.css')
 const brandComponents = join(layerDir, 'app/components/brand')
 
 export default defineNuxtConfig({
@@ -27,7 +26,5 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', href: '/app-icon.png' }
       ]
     }
-  },
-
-  css: [brandCss]
+  }
 })

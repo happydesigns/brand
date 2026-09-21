@@ -55,7 +55,7 @@ describe('adapter outputs', () => {
       expect(readFileSync(resolve(process.cwd(), path), 'utf8').replace(/\r\n/g, '\n')).toBe(content)
     }
 
-    expect(generated['app/assets/css/tokens.generated.css']).toContain(output.css)
+    expect(generated['app/assets/css/brand.generated.css']).toContain(output.css)
     expect(output.variables['--color-sand-100']).toBe('#F5F0EA')
     expect(output.variables['--color-sand-150']).toBeUndefined()
   })
@@ -154,6 +154,21 @@ describe('public layer and guide separation', () => {
 
     for (const asset of Object.values(happydesignsRuntimeAssets.logos)) {
       expect(readFileSync(resolve(process.cwd(), 'public', asset.src.replace(/^\//, '')))).toBeTruthy()
+    }
+  })
+
+  it('exports a CSS fragment while the consuming app owns the framework entry', async () => {
+    vi.stubGlobal('defineNuxtConfig', <T>(config: T) => config)
+    const { default: layer } = await import('../nuxt.config')
+    const manifest = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8'))
+    const fragment = readFileSync(resolve(process.cwd(), manifest.exports['./styles.css']), 'utf8')
+    expect(layer).not.toHaveProperty('css')
+    expect(fragment).not.toMatch(/@import ["'](?:tailwindcss|@nuxt\/ui)["']/)
+    expect(fragment).not.toContain('.docs-layout')
+    expect(createBrandLayerFiles()['app/assets/css/brand.generated.css']).not.toContain('@import')
+    expect(readFileSync(resolve(process.cwd(), 'docs/app/app.css'), 'utf8')).toContain('../../app/assets/css/main.css')
+    for (const dependency of ['@happydesigns/id', 'docus']) {
+      expect(manifest.dependencies).not.toHaveProperty(dependency)
     }
   })
 })

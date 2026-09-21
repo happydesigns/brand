@@ -24,7 +24,13 @@ ${resolvedSnippets.value.installCommand}
 \`\`\``)
 
 const configMarkdown = computed(() => `\`\`\`ts [nuxt.config.ts]
-${resolvedSnippets.value.nuxtConfig}
+${resolvedSnippets.value.nuxtConfig.replace('extends:', 'css: [\'~/assets/css/main.css\'],\n  extends:')}
+\`\`\``)
+
+const stylesMarkdown = computed(() => `\`\`\`css [app/assets/css/main.css]
+@import "tailwindcss";
+@import "@nuxt/ui";
+@import "${resolvedSnippets.value.packageName}/styles.css";
 \`\`\``)
 
 const cacheKey = computed(() => [
@@ -63,16 +69,17 @@ const { data: parsedSteps } = await useAsyncData(
     } satisfies ParseMarkdownOptions
 
     if (props.layout === 'tabs') {
-      const group = await parseMarkdown(`::code-group\n${installMarkdown.value}\n\n${configMarkdown.value}\n::`, options)
+      const group = await parseMarkdown(`::code-group\n${installMarkdown.value}\n\n${configMarkdown.value}\n\n${stylesMarkdown.value}\n::`, options)
       return { group }
     }
 
-    const [install, config] = await Promise.all([
+    const [install, config, styles] = await Promise.all([
       parseMarkdown(installMarkdown.value, options),
-      parseMarkdown(configMarkdown.value, options)
+      parseMarkdown(configMarkdown.value, options),
+      parseMarkdown(stylesMarkdown.value, options)
     ])
 
-    return { install, config }
+    return { install, config, styles }
   }
 )
 </script>
@@ -118,6 +125,22 @@ const { data: parsedSteps } = await useAsyncData(
           :tag="false"
         />
       </div>
+    </li>
+    <li>
+      <p class="mb-3 text-sm font-semibold text-highlighted">
+        Import the brand styles after Nuxt UI
+      </p>
+      <div class="[&>.group]:my-0 [&_pre]:py-2.5">
+        <MDCRenderer
+          v-if="parsedSteps?.styles?.body"
+          :body="parsedSteps.styles.body"
+          :data="parsedSteps.styles.data"
+          :tag="false"
+        />
+      </div>
+      <p class="mt-3 text-sm text-muted">
+        Docus already owns the framework CSS entry. Import only <code>{{ resolvedSnippets.packageName }}/styles.css</code> in <code>app/app.css</code> there.
+      </p>
     </li>
   </ol>
 </template>

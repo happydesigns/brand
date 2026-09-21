@@ -1,3 +1,14 @@
+/* Guide-only layout adjustment; consumer applications own their page layout. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .docs-layout > [data-slot='root'] > [data-slot='center'] > [data-slot='root'] > [data-slot='right'] {
+    display: none;
+  }
+
+  .docs-layout > [data-slot='root'] > [data-slot='center'] > [data-slot='root'] > [data-slot='center'] {
+    grid-column: span 10 / span 10;
+  }
+}
+
 .nuxt-ui-default-demo {
   --ui-primary: oklch(62.3% 0.214 259.815);
   --ui-bg: white;

@@ -16,7 +16,7 @@ The runtime data flow is deliberately one-way:
 brand.studio.json → validation → native app config, asset metadata and CSS
 ```
 
-`app/app.config.ts`, `app/brand.generated.json`, `app/assets/css/tokens.generated.css`, and `app/assets/css/theme.generated.css` are generated from these sources. Run `pnpm generate:layer` after editing brand data or adapter mappings. Build, dev, and typecheck regenerate them automatically, and `pnpm test` rejects drift. See `ARCHITECTURE.md` for the ownership boundary between this package and `@happydesigns/id`.
+`app/app.config.ts`, `app/brand.generated.json`, and `app/assets/css/brand.generated.css` are generated from these sources using ID's native runtime generator. Run `pnpm generate:layer` after editing brand data or adapter mappings. Build, dev, and typecheck regenerate them automatically, and `pnpm test` rejects drift. See `ARCHITECTURE.md` for the ownership boundary between this package and `@happydesigns/id`.
 
 ## Usage
 
@@ -30,7 +30,7 @@ Studio's product link returns to the Brand homepage; its Docs link opens the
 brand guide. Template cards show the real applications with the current draft
 and color mode, loading only while the template picker is open.
 
-For local development, keep `id`, `course` and `booking` as sibling checkouts and
+For local development, keep `course` and `booking` as sibling checkouts and
 build Booking with `pnpm --dir ../booking build` before installing this host.
 
 Course uses Comark 0.6 while Docus's assistant still uses Comark 0.4. The
@@ -53,20 +53,31 @@ automatically, without reusing a running dev server's generated types.
 CI checks out the same packages at pinned commits. For the private Booking
 repository, configure the `HAPPYDESIGNS_BOOKING_TOKEN` Actions secret with
 read-only repository contents access to `happydesigns/booking`. The default
-GitHub token can only read the current private repository. If ID is private,
-provide `HAPPYDESIGNS_ID_TOKEN` with the corresponding read-only access as well.
+GitHub token can only read the current private repository. ID is installed from
+the reviewed archive committed under `vendor/`; no ID checkout or token is needed.
 
 The repository and package root is the guide-free Nuxt layer. It registers `@nuxt/ui` and native generated app config, while the Docus application in `docs/` extends the root plus `@happydesigns/id/studio` and `@happydesigns/id/guide` and acts as its reference consumer. Downstream applications extend only `@happydesigns/brand`; they do not need id or Docus at runtime.
 
-Until the package is published, pin the remote layer to a reviewed commit:
+Install a reviewed package archive until the package is published. Extend the package and register your application's CSS entry:
 
 ```ts
 export default defineNuxtConfig({
-  extends: ['github:happydesigns/brand#<commit>']
+  extends: ['@happydesigns/brand'],
+  css: ['~/assets/css/main.css']
 })
 ```
 
-After publication, consumers can extend `@happydesigns/brand`; for local workspace usage, point `extends` at `../brand`. The consuming project installs Nuxt UI directly.
+In `app/assets/css/main.css`, import the brand fragment after the framework:
+
+```css
+@import "tailwindcss";
+@import "@nuxt/ui";
+@import "@happydesigns/brand/styles.css";
+```
+
+Docus already owns the framework entry. A Docus host imports only `@happydesigns/brand/styles.css` through `app/app.css`. This repository's docs use the equivalent relative import. Local workspace consumers can extend `../brand` and import its `app/assets/css/main.css` fragment by a relative path.
+
+The layer no longer registers CSS automatically. Existing consumers must add this explicit import when upgrading. Nuxt UI is installed in the consuming project; ID is an authoring dependency only. Consumer app-config overrides retain Nuxt's normal precedence.
 
 ## Color Roles
 
@@ -135,11 +146,14 @@ pnpm install
 pnpm generate:layer
 pnpm test
 pnpm test:e2e
+pnpm verify:consumer
 pnpm dev
 pnpm verify
 ```
 
 The browser suite covers representative brand integration rather than retesting Nuxt UI itself. It guards the homepage composition, mobile first fold, the custom theme-reveal interaction, and unexpected accessibility-rule regressions on central guide pages.
+
+`pnpm verify:consumer` packs the public layer and installs it in a fresh temporary Nuxt UI application outside workspace overrides. It checks the production build, light/dark rendering, public assets and consumer app-config precedence without ID or Docus. Screenshots and the temporary application path are recorded under `.tmp/consumer/` for inspection.
 
 ## Explore and customize
 
@@ -157,7 +171,7 @@ The public brand layer does not extend Course; this dependency belongs only to t
 docs application. Selecting Course in Studio previews the brand in the full application;
 it does not add Course to an exported brand project.
 
-For this unpublished integration, keep `id`, `course` and `brand` as sibling
+For this unpublished integration, keep `course` and `brand` as sibling
 checkouts. Run `pnpm --dir ../course --filter @happydesigns/course build`, then
 `pnpm install` here. Local file dependencies and the workspace core override model
 the package boundaries without publishing experimental versions. Refresh the local
@@ -183,6 +197,8 @@ can replace Docus navigation, metadata and footer.
 
 ## Studio project downloads
 
-The development and documentation build prepare a reviewed id tarball from the documented sibling id checkout using `pnpm prepare:studio`. It is served only by the docs host under `/studio-packages/id.tgz`, and bundled into Studio project ZIPs. Download recipients can install and build without sibling repositories. The generated asset is ignored by Git and is not part of the public Brand runtime layer.
+ID's authoring dependency is pinned to `vendor/id-6ab54d4.tgz`, built from commit `6ab54d4f0a06a2e88653fc0537b0757d4bc3cb75`. Its SHA-256 is `f90c5f0aa25f272d71262a387eb904d309f0d28a51395bd0a8afbc1bedc42079`. `pnpm prepare:studio` validates the archive and copies it to the content-addressed `/studio-packages/id-0.1.0-f90c5f0aa25f.tgz` URL used by Studio exports. Updating ID means reviewing a new archive, updating the dependency, checksum and URL together, and rerunning validation. No live sibling checkout is consulted.
+
+The archive is bundled into Studio project ZIPs so recipients can install and build without sibling repositories. The public copy is ignored by Git. Neither `vendor/` nor the guide is part of the published Brand runtime layer.
 
 The Docs template renders the actual Docus guide routes. Its header, search, page layout and navigation come from Docus; only the logo config, Studio shortcut and copyright slot are brand-specific. The same content works in the guide and the isolated Studio frame.

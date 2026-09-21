@@ -15,17 +15,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Checkout id package
-        uses: actions/checkout@v6
-        with:
-          repository: happydesigns/id
-          ref: 89417184395d576d394f20fb7022a9ec0cb9e974
-          token: ${{ secrets.HAPPYDESIGNS_ID_TOKEN || github.token }}
-          path: id
-
-      - name: Place id package for local dependency
-        run: mv id ../id
-
       - name: Checkout course preview package
         uses: actions/checkout@v6
         with:
@@ -55,11 +44,6 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
-
-      - name: Build id package
-        run: |
-          pnpm --dir ../id install --frozen-lockfile --ignore-scripts
-          pnpm --dir ../id build:package
 
       - name: Build booking package
         run: |
