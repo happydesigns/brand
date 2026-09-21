@@ -43,7 +43,7 @@ const guideRoute = [
             name="i-lucide-circle-check"
             class="mt-1 size-4 shrink-0 text-primary"
           />
-          <p class="text-sm leading-6 text-toned">
+          <p class="text-sm leading-6 text-muted">
             A project is aligned when every visual choice can be traced to a shared token, identity rule, or component.
           </p>
         </div>
@@ -63,13 +63,13 @@ const guideRoute = [
             {{ item.number }}
           </span>
           <span>
-            <span class="font-mono text-xs uppercase tracking-[0.14em] text-dimmed">
+            <span class="font-mono text-xs uppercase tracking-[0.14em] text-muted">
               {{ item.phase }}
             </span>
             <span class="mt-2 block text-base font-semibold text-highlighted">
               {{ item.title }}
             </span>
-            <span class="mt-2 block text-sm leading-6 text-toned">
+            <span class="mt-2 block text-sm leading-6 text-muted">
               {{ item.description }}
             </span>
           </span>

@@ -136,7 +136,7 @@ const links = [
               <p class="font-mono text-xs uppercase tracking-[0.14em] text-primary">
                 Theme layer
               </p>
-              <p class="font-mono text-xs text-dimmed">
+              <p class="font-mono text-xs text-muted">
                 Nuxt UI -> happydesigns
               </p>
             </div>

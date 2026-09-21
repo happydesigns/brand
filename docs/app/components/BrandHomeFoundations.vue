@@ -82,7 +82,7 @@ const badgeUi = {
                   <p class="font-mono text-xs">
                     {{ color.token }}
                   </p>
-                  <p class="font-mono text-xs text-dimmed">
+                  <p class="font-mono text-xs text-muted">
                     {{ color.hex }}
                   </p>
                 </div>
@@ -111,7 +111,7 @@ const badgeUi = {
                     <p class="text-lg font-semibold">
                       {{ primaryFont.name }}
                     </p>
-                    <p class="mt-1 font-mono text-xs uppercase tracking-[0.14em] text-dimmed">
+                    <p class="mt-1 font-mono text-xs uppercase tracking-[0.14em] text-muted">
                       {{ primaryFont.role }}
                     </p>
                   </div>
@@ -135,7 +135,7 @@ const badgeUi = {
                 <p class="font-mono text-sm font-semibold">
                   {{ monoFont.name }}
                 </p>
-                <p class="mt-1 font-mono text-xs uppercase tracking-[0.14em] text-dimmed">
+                <p class="mt-1 font-mono text-xs uppercase tracking-[0.14em] text-muted">
                   {{ monoFont.role }}
                 </p>
                 <p class="mt-7 font-mono text-base font-semibold leading-7">

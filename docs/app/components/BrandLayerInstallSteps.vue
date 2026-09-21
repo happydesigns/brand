@@ -42,9 +42,9 @@ const cacheKey = computed(() => [
 ].join(':'))
 
 const theme = {
-  light: 'material-theme-lighter',
-  default: 'material-theme',
-  dark: 'material-theme-palenight'
+  light: 'github-light',
+  default: 'github-dark',
+  dark: 'github-dark'
 }
 
 const { data: parsedSteps } = await useAsyncData(
@@ -68,11 +68,6 @@ const { data: parsedSteps } = await useAsyncData(
       }
     } satisfies ParseMarkdownOptions
 
-    if (props.layout === 'tabs') {
-      const group = await parseMarkdown(`::code-group\n${installMarkdown.value}\n\n${configMarkdown.value}\n\n${stylesMarkdown.value}\n::`, options)
-      return { group }
-    }
-
     const [install, config, styles] = await Promise.all([
       parseMarkdown(installMarkdown.value, options),
       parseMarkdown(configMarkdown.value, options),
@@ -85,17 +80,32 @@ const { data: parsedSteps } = await useAsyncData(
 </script>
 
 <template>
-  <div
-    v-if="layout === 'tabs'"
-    class="[&>div]:my-0 [&_pre]:py-2.5"
-  >
-    <MDCRenderer
-      v-if="parsedSteps?.group?.body"
-      :body="parsedSteps.group.body"
-      :data="parsedSteps.group.data"
-      :tag="false"
-    />
-  </div>
+  <!-- Keep the initial command readable in SSR; mount tab IDs together after hydration. -->
+  <ClientOnly v-if="layout === 'tabs'">
+    <UTabs
+      default-value="install"
+      :items="[
+        { label: 'Terminal', value: 'install' },
+        { label: 'nuxt.config.ts', value: 'config' },
+        { label: 'app/assets/css/main.css', value: 'styles' }
+      ]"
+      class="[&_pre]:my-0"
+    >
+      <template #content="{ item }">
+        <div>
+          <MDCRenderer
+            v-if="parsedSteps?.[item.value as 'install' | 'config' | 'styles']?.body"
+            :body="parsedSteps[item.value as 'install' | 'config' | 'styles']!.body"
+            :data="parsedSteps[item.value as 'install' | 'config' | 'styles']!.data"
+            :tag="false"
+          />
+        </div>
+      </template>
+    </UTabs>
+    <template #fallback>
+      <pre class="overflow-x-auto rounded-md border border-default bg-code p-4"><code>{{ resolvedSnippets.installCommand }}</code></pre>
+    </template>
+  </ClientOnly>
   <ol
     v-else
     class="grid gap-6 [&_.group>div:first-child]:!bg-default [&_.group>pre]:!bg-elevated"

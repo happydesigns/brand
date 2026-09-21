@@ -8,7 +8,7 @@ defineProps<{
 <template>
   <ULink
     :to="to"
-    class="group inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-toned hover:text-highlighted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    class="group inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-muted hover:text-highlighted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
   >
     <span>{{ label }}</span>
     <UIcon

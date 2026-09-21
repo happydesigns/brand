@@ -29,7 +29,7 @@ defineProps<{
           <p class="text-sm font-semibold leading-6 text-highlighted">
             {{ item.title }}
           </p>
-          <p class="mt-1 text-sm leading-6 text-toned">
+          <p class="mt-1 text-sm leading-6 text-muted">
             {{ item.description }}
           </p>
         </div>

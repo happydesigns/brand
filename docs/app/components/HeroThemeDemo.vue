@@ -17,7 +17,7 @@ const statusItems = [
 <template>
   <div class="h-full rounded-sm border border-default bg-muted p-4">
     <div class="mb-4 min-h-8">
-      <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-dimmed">
+      <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
         Project
       </p>
       <p class="mt-0.5 text-base font-semibold text-highlighted">

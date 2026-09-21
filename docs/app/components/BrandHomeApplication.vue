@@ -207,6 +207,7 @@ const badgeUi = {
                 >
                   <UInput
                     v-model="formState.projectName"
+                    aria-label="Project name"
                     spellcheck="false"
                     class="w-full"
                   />
@@ -230,6 +231,7 @@ const badgeUi = {
                 >
                   <UTextarea
                     v-model="formState.note"
+                    aria-label="Implementation note"
                     :rows="3"
                     spellcheck="false"
                     class="w-full"
