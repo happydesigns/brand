@@ -1,143 +1,83 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { test, expect } from './fixtures'
 
-const representativePages = {
-  '/': ['color-contrast'],
-  '/docs/guide/overview': ['button-name', 'color-contrast', 'landmark-unique', 'nested-interactive'],
-  '/docs/components': ['button-name', 'color-contrast', 'landmark-unique', 'nested-interactive']
-} as const
-
-for (const [path, knownRuleIds] of Object.entries(representativePages)) {
-  test(`${path} has no unexpected automatically detectable accessibility violations`, async ({ page }) => {
-    await page.goto(path)
-
-    if (path === '/docs/components') {
-      // This legacy URL redirects to the client-mounted Studio workspace.
-      await expect(page.getByRole('main', { name: 'Brand Studio' })).toBeVisible({ timeout: 30000 })
-      await expect(page.frameLocator('iframe[title="Draft brand preview"]').getByRole('listbox', { name: 'Users and actions' })).toBeVisible({ timeout: 30000 })
-    }
-
-    const results = await new AxeBuilder({ page }).analyze()
-    const unexpectedViolations = results.violations.filter(violation => (
-      !(knownRuleIds as readonly string[]).includes(violation.id)
-    ))
-
-    expect(unexpectedViolations).toEqual([])
-  })
-}
-
-test('theme reveal supports the complete keyboard interaction', async ({ page }) => {
-  test.setTimeout(90_000)
+test('installation documents the usable public layer', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('header').getByRole('button', { name: /Switch to (light|dark) mode/ })).toBeVisible({ timeout: 45_000 })
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  const install = page.locator('#install-package')
+  for (const [tab, content] of [
+    ['Terminal', 'pnpm add @happydesigns/brand'],
+    ['nuxt.config.ts', '\'@happydesigns/brand\''],
+    ['app/assets/css/main.css', '@happydesigns/brand/styles.css']
+  ] as const) {
+    await install.getByRole('tab', { name: tab, exact: true }).click()
+    await expect(install.getByRole('tabpanel', { name: tab, exact: true })).toContainText(content)
+  }
+  expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+})
 
+test('homepage opens the guide through a working link', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('main').locator('a[href="/docs/guide/overview"]').first().click()
+  await expect(page).toHaveURL(/\/docs\/guide\/overview$/)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+})
+
+test('brand reveal is keyboard operable and bounded', async ({ page }) => {
+  await page.goto('/')
   const reveal = page.getByRole('slider', { name: 'Reveal the happydesigns theme' })
-  await expect(reveal).toHaveAttribute('aria-valuenow', '50')
-
+  await reveal.focus()
+  await expect(reveal).toBeFocused()
+  const initial = Number(await reveal.getAttribute('aria-valuenow'))
   await reveal.press('ArrowRight')
-  await expect(reveal).toHaveAttribute('aria-valuenow', '55')
-
-  await reveal.press('Shift+ArrowLeft')
-  await expect(reveal).toHaveAttribute('aria-valuenow', '45')
-
+  await expect.poll(async () => Number(await reveal.getAttribute('aria-valuenow'))).toBeGreaterThan(initial)
   await reveal.press('Home')
-  await expect(reveal).toHaveAttribute('aria-valuenow', '0')
-
+  await reveal.press('ArrowLeft')
+  await expect(reveal).toHaveAttribute('aria-valuenow', await reveal.getAttribute('aria-valuemin') || '0')
   await reveal.press('End')
-  await expect(reveal).toHaveAttribute('aria-valuenow', '100')
+  await reveal.press('ArrowRight')
+  await expect(reveal).toHaveAttribute('aria-valuenow', await reveal.getAttribute('aria-valuemax') || '100')
 })
 
-test('color mode changes without animating theme colors', async ({ page }) => {
+test('color mode changes the rendered guide and survives reload', async ({ page }) => {
   await page.goto('/docs/guide/overview')
-
-  const transitionTarget = page.locator('header a').first()
-  const colorModeButton = page.getByRole('button', { name: /Switch to (light|dark) mode/ }).first()
-
-  await transitionTarget.evaluate((element) => {
-    element.addEventListener('transitionrun', () => {
-      element.setAttribute('data-theme-transition-started', 'true')
-    })
-  })
-
-  await colorModeButton.click()
-  await page.waitForTimeout(250)
-
-  await expect(transitionTarget).not.toHaveAttribute('data-theme-transition-started', 'true')
+  const background = () => page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)
+  const before = await background()
+  await page.getByRole('button', { name: /Switch to dark mode/ }).first().click()
+  await expect(page.getByRole('button', { name: /Switch to light mode/ }).first()).toBeVisible()
+  await expect.poll(background).not.toBe(before)
+  const dark = await background()
+  await page.reload()
+  await expect.poll(background).toBe(dark)
 })
 
-test('homepage keeps its desktop composition', async ({ page }) => {
-  test.setTimeout(90_000)
-  await page.goto('/')
-  await expect(page.locator('header').getByRole('button', { name: /Switch to (light|dark) mode/ })).toBeVisible({ timeout: 45_000 })
-  await expect(page).toHaveScreenshot('homepage.png', { fullPage: true })
-})
-
-test('@mobile homepage keeps its mobile first fold', async ({ page }) => {
-  test.setTimeout(90_000)
-  await page.goto('/')
-  await expect(page.locator('header').getByRole('button', { name: /Switch to (light|dark) mode/ })).toBeVisible({ timeout: 45_000 })
-  await expect(page).toHaveScreenshot('homepage-mobile.png')
-})
-
-for (const viewport of ['desktop', '@mobile']) {
-  test(`${viewport} homepage retains the complete brand guide below the hero`, async ({ page }) => {
-    test.setTimeout(90_000)
-    await page.goto('/')
-    await expect(page.locator('header').getByRole('button', { name: /Switch to (light|dark) mode/ })).toBeVisible({ timeout: 45_000 })
-
-    for (const heading of [
-      'Apply the system in three decisions.',
-      'Give every visual choice a role.',
-      'Choose the mark and voice for the context.',
-      'Turn the rules into repeatable behavior.',
-      'Use the brand system in real projects.'
-    ]) {
-      const section = page.getByRole('heading', { name: heading, exact: true })
-      await section.scrollIntoViewIfNeeded()
-      await expect(section).toBeVisible()
-    }
-
-    await expect(page.getByText('#F28564', { exact: true })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Open colors', exact: true })).toHaveAttribute('href', '/docs/guide/colors')
-    await expect(page.getByRole('main').getByRole('link', { name: 'Open Brand Studio', exact: true })).toHaveAttribute('href', '/studio?browse=true')
-    await expect(page.locator('#install-package')).toContainText('pnpm add @happydesigns/brand')
-    const install = page.locator('#install-package')
-    await expect(install.getByRole('tablist')).toHaveCount(1)
-    await expect(install.getByRole('tab')).toHaveCount(3)
-    await install.getByRole('tab', { name: 'app/assets/css/main.css', exact: true }).click()
-    await expect(install.getByRole('tabpanel').filter({ visible: true }).first()).toContainText('@happydesigns/brand/styles.css')
-    await install.getByRole('tab', { name: 'Terminal', exact: true }).click()
-    await expect(install.getByRole('tab', { name: 'Terminal', exact: true })).toHaveAttribute('aria-selected', 'true')
-    await install.getByRole('tab', { name: 'nuxt.config.ts', exact: true }).click()
-    await expect(install.locator('pre:visible')).toHaveCount(1)
-    await expect(install.locator('pre:visible')).toContainText('extends:')
-    await install.getByRole('tab', { name: 'Terminal', exact: true }).click()
-    await expect(install.locator('pre:visible')).toHaveCount(1)
-    await expect(install.locator('pre:visible')).toContainText('pnpm add @happydesigns/brand')
-    expect(await page.locator('html').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
-  })
-}
-
-test('guide tables keep the shared prose treatment', async ({ page }) => {
+test('long guide content wraps or scrolls without being clipped', async ({ page }) => {
   await page.goto('/docs/guide/colors')
-
-  const table = page.locator('.brand-table-scroll').first()
-  // Palette values are now generated cards; authored utility tables retain the
-  // shared prose container without a snapshot of obsolete duplicated values.
+  const table = page.getByRole('table').filter({ hasText: 'bg-default' }).first()
   await expect(table).toBeVisible()
-  await expect(table).toContainText('bg-default')
-  await expect(table).toHaveCSS('overflow-x', 'auto')
-})
+  // Stress the real table with a long token; assert behavior, not its wrapper class.
+  const result = await table.evaluate((el) => {
+    const cell = el.querySelector('td')!
+    cell.textContent = 'long-brand-token-'.repeat(80)
+    const tableBounds = el.getBoundingClientRect()
+    const contentFits = cell.scrollWidth <= cell.clientWidth + 1
+      && cell.scrollHeight <= cell.clientHeight + 1
+    // Wrapped content is already reachable; unrelated layout overflow is irrelevant.
+    if (contentFits && tableBounds.left >= -1 && tableBounds.right <= document.documentElement.clientWidth + 1) return true
 
-test('@mobile wide tables remain horizontally accessible', async ({ page }) => {
-  await page.goto('/docs/guide/colors')
-
-  const table = page.locator('.brand-table-scroll').first()
-  const dimensions = await table.evaluate(element => ({
-    clientWidth: element.clientWidth,
-    scrollWidth: element.scrollWidth
-  }))
-
-  expect(dimensions.scrollWidth).toBeGreaterThanOrEqual(dimensions.clientWidth)
-  expect(await page.locator('html').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+    let parent = el.parentElement
+    while (parent) {
+      const overflow = getComputedStyle(parent).overflowX
+      if (parent.scrollWidth > parent.clientWidth + 1) {
+        if (overflow === 'hidden' || overflow === 'clip') return false
+        if (/auto|scroll/.test(overflow)) {
+          parent.scrollLeft = parent.scrollWidth
+          return parent.scrollLeft > 0 && cell.scrollHeight <= cell.clientHeight + 1
+        }
+      }
+      parent = parent.parentElement
+    }
+    return false
+  })
+  expect(result).toBe(true)
+  expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })

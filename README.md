@@ -44,10 +44,12 @@ The host also aligns Unhead and its Vue adapter at 3.4.0: Nuxt and Nuxt UI
 otherwise resolve different versions, which Nitro can incompletely trace into
 the production server. The production browser checks cover server startup.
 Run `pnpm test:e2e:production` after `pnpm build` to check the built server,
-including Course's deferred loading. `pnpm verify` includes this final check.
+including the configured Docs, Course and Booking hosts on desktop and mobile.
+`pnpm verify` includes these checks and the isolated package consumer.
+See CONTRIBUTING.md for the test strategy and separate upstream compatibility suite.
 
 `pnpm prepare:docs` generates the isolated `.nuxt-check` types referenced by
-`docs/tsconfig.json`. Lint, tests and typechecking prepare that directory
+`docs/tsconfig.json`. Lint and application typechecking prepare that directory
 automatically, without reusing a running dev server's generated types.
 
 CI checks out the same packages at pinned commits. For the private Booking
@@ -145,13 +147,14 @@ Structure comes first. Use visible frames, fine borders, quiet grids, and warm n
 pnpm install
 pnpm generate:layer
 pnpm test
+pnpm build
 pnpm test:e2e
 pnpm verify:consumer
 pnpm dev
 pnpm verify
 ```
 
-The browser suite covers representative brand integration rather than retesting Nuxt UI itself. It guards the homepage composition, mobile first fold, the custom theme-reveal interaction, and unexpected accessibility-rule regressions on central guide pages.
+The owned browser suite checks the production guide on desktop and mobile: installation, navigation, the local theme reveal, color mode, long content and configured integrations. Accessibility checks reject new node-level findings; three documented Docus findings remain. Run `pnpm test:visual` for review screenshots and `pnpm test:compatibility` before upstream upgrades. See CONTRIBUTING.md for ownership and limitations.
 
 `pnpm verify:consumer` packs the public layer and installs it in a fresh temporary Nuxt UI application outside workspace overrides. It checks the production build, light/dark rendering, public assets and consumer app-config precedence without ID or Docus. Screenshots and the temporary application path are recorded under `.tmp/consumer/` for inspection.
 

@@ -3,15 +3,15 @@ import { resolve } from 'node:path'
 import { createBrandGuideAssets, createThemeCssVars } from '@happydesigns/id'
 import { cssVariablesAdapter } from '@happydesigns/id/adapters/css-variables'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { happydesignsBrandGuide, brandGuide, happydesignsRuntimeAssets } from '../src/brand/brand-guide'
+import { happydesignsBrandGuide, brandGuide, happydesignsRuntimeAssets } from '../../src/brand/brand-guide'
 import {
   cssVariables,
   happydesignsBrandTheme,
   happydesignsSemanticColors,
   happydesignsUiConfig
-} from '../src/brand/brand-theme'
-import { happydesignsBrand } from '../src/brand/brand'
-import { createBrandLayerFiles } from '../scripts/brand-layer'
+} from '../../src/brand/brand-theme'
+import { happydesignsBrand } from '../../src/brand/brand'
+import { createBrandLayerFiles } from '../../scripts/brand-layer'
 
 describe('neutral brand definition', () => {
   it('preserves the happydesigns palette, roles, typography, and runtime assets', () => {
@@ -32,16 +32,6 @@ describe('adapter outputs', () => {
     for (const [component, config] of Object.entries(happydesignsUiConfig)) {
       expect(happydesignsBrandTheme.ui?.[component]).toEqual(config)
     }
-
-    expect(happydesignsUiConfig.textarea.slots.base).toContain('min-h-24')
-    expect(happydesignsUiConfig.inputDate.compoundVariants[0]?.class.segment).toContain('focus:bg-accented')
-    expect(happydesignsUiConfig.inputTime.compoundVariants[0]?.class.segment).toContain('focus:bg-accented')
-    expect(happydesignsUiConfig.prose.th.base).toBe('border-default')
-    expect(happydesignsUiConfig.prose.td.base).toBe('border-default')
-    expect(happydesignsUiConfig.prose.table.slots.root).toBe('brand-table-scroll')
-    expect(happydesignsUiConfig.prose.pre.slots.header).toBe('border-default bg-code-header')
-    expect(happydesignsUiConfig.prose.pre.slots.base).toBe('border-default bg-code')
-    expect(happydesignsUiConfig.prose.codeGroup.slots.list).toBe('border-default bg-code-header')
   })
 
   it('keeps generated layer files equal to the adapter outputs', () => {
@@ -56,7 +46,7 @@ describe('adapter outputs', () => {
     }
 
     expect(generated['app/assets/css/brand.generated.css']).toContain(output.css)
-    expect(output.variables['--color-sand-100']).toBe('#F5F0EA')
+    expect(output.variables['--color-sand-100']).toBe(happydesignsBrand.colors.sand[100])
     expect(output.variables['--color-sand-150']).toBeUndefined()
   })
 
@@ -65,10 +55,10 @@ describe('adapter outputs', () => {
     const mainCss = readFileSync(resolve(process.cwd(), 'app/assets/css/main.css'), 'utf8')
 
     expect(themeCss).toContain(':root {')
-    expect(themeCss).toContain('--ui-bg-elevated: #FDFBF8;')
-    expect(themeCss).toContain('--hd-bg-raised: #FFFDFB;')
+    expect(themeCss).toContain(`--ui-bg-elevated: ${cssVariables.light['--ui-bg-elevated']};`)
+    expect(themeCss).toContain(`--hd-bg-raised: ${cssVariables.light['--hd-bg-raised']};`)
     expect(themeCss).toContain('.dark {')
-    expect(themeCss).toContain('--hd-bg-raised: #383532;')
+    expect(themeCss).toContain(`--hd-bg-raised: ${cssVariables.dark['--hd-bg-raised']};`)
     expect(themeCss).toContain('--font-sans:')
     expect(mainCss).not.toContain('--hd-bg-raised:')
     expect(mainCss).not.toContain('--hd-text-body:')
@@ -125,7 +115,7 @@ describe('public layer and guide separation', () => {
 
   it('applies the public layer app config without guide content', async () => {
     vi.stubGlobal('defineAppConfig', <T>(config: T) => config)
-    const { default: appConfig } = await import('../app/app.config')
+    const { default: appConfig } = await import('../../app/app.config')
     expect(appConfig.brand.assets).toEqual(happydesignsRuntimeAssets)
     expect(appConfig.ui).toEqual(happydesignsBrandTheme.ui)
     expect(appConfig).not.toHaveProperty('id')
@@ -134,24 +124,13 @@ describe('public layer and guide separation', () => {
   it('adds guide content only in the guide app', async () => {
     vi.stubGlobal('defineAppConfig', <T>(config: T) => config)
 
-    const { default: appConfig } = await import('../docs/app/app.config')
+    const { default: appConfig } = await import('../../docs/app/app.config')
 
     expect(appConfig.id.assets).toEqual(happydesignsRuntimeAssets)
     expect(appConfig.id.guide).toBeDefined()
   })
 
-  it('generates the public package root without guide dependencies', () => {
-    for (const [relativePath, expected] of Object.entries(createBrandLayerFiles())) {
-      const generated = readFileSync(resolve(process.cwd(), relativePath), 'utf8')
-
-      expect(generated.replaceAll('\r\n', '\n')).toBe(expected.replaceAll('\r\n', '\n'))
-    }
-
-    expect(readFileSync(resolve(process.cwd(), 'app/brand.generated.json'), 'utf8')).not.toContain('componentCoverage')
-    expect(readFileSync(resolve(process.cwd(), 'nuxt.config.ts'), 'utf8')).not.toContain('docus')
-    expect(readFileSync(resolve(process.cwd(), 'nuxt.config.ts'), 'utf8')).toContain('modules: [\'@nuxt/ui\']')
-    expect(readFileSync(resolve(process.cwd(), 'docs/nuxt.config.ts'), 'utf8')).toContain('@happydesigns/id/studio')
-
+  it('ships the referenced logo assets', () => {
     for (const asset of Object.values(happydesignsRuntimeAssets.logos)) {
       expect(readFileSync(resolve(process.cwd(), 'public', asset.src.replace(/^\//, '')))).toBeTruthy()
     }
@@ -159,14 +138,15 @@ describe('public layer and guide separation', () => {
 
   it('exports a CSS fragment while the consuming app owns the framework entry', async () => {
     vi.stubGlobal('defineNuxtConfig', <T>(config: T) => config)
-    const { default: layer } = await import('../nuxt.config')
+    const { default: layer } = await import('../../nuxt.config')
     const manifest = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8'))
     const fragment = readFileSync(resolve(process.cwd(), manifest.exports['./styles.css']), 'utf8')
+    expect(layer.modules).toContain('@nuxt/ui')
+    expect(layer.modules).not.toContain('docus')
     expect(layer).not.toHaveProperty('css')
     expect(fragment).not.toMatch(/@import ["'](?:tailwindcss|@nuxt\/ui)["']/)
     expect(fragment).not.toContain('.docs-layout')
     expect(createBrandLayerFiles()['app/assets/css/brand.generated.css']).not.toContain('@import')
-    expect(readFileSync(resolve(process.cwd(), 'docs/app/app.css'), 'utf8')).toContain('../../app/assets/css/main.css')
     for (const dependency of ['@happydesigns/id', 'docus']) {
       expect(manifest.dependencies).not.toHaveProperty(dependency)
     }

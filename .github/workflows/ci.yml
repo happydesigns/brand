@@ -1,6 +1,14 @@
 name: ci
 
-on: push
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      compatibility:
+        description: Run detailed upstream compatibility checks
+        type: boolean
+        default: false
 
 jobs:
   ci:
@@ -63,3 +71,18 @@ jobs:
 
       - name: Verify
         run: pnpm run verify
+
+      - name: Upstream compatibility (explicit upgrade review)
+        if: github.event_name == 'workflow_dispatch' && inputs.compatibility
+        run: pnpm test:compatibility
+
+      - name: Retain failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-diagnostics
+          path: |
+            test-results/
+            playwright-report/
+            .tmp/consumer/
+          retention-days: 7

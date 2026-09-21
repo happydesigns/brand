@@ -106,6 +106,50 @@ Prioritize tests for:
 
 If tests are not practical for a change, note the reason in the pull request or final summary.
 
+
+### Test strategy and ownership
+
+The structure follows [Nuxt's testing guidance](https://nuxt.com/docs/4.x/getting-started/testing): keep plain Node tests separate from application tests. Browser checks follow [Playwright's behavior-first guidance](https://playwright.dev/docs/best-practices). This is our application of those recommendations, not an official Nuxt test policy.
+
+| Suite | Responsibility | When |
+| --- | --- | --- |
+| `pnpm test` | Brand adapters, generated-file drift, contrast pairs, public configuration and assets; Node/Vitest, no application startup | Every change |
+| `pnpm typecheck:tests` | Typecheck the owned browser tests independently of Nuxt's app context | Every change |
+| `pnpm test:e2e` | Built guide: installation, navigation, local reveal interaction, color mode, responsive tables, generated facts, host integrations, accessibility | After build; every CI run |
+| `pnpm verify:consumer` | Install the actual archive in an independent Nuxt UI app, build, render both modes, load assets and verify consumer overrides without ID/Docus | Every CI run |
+| `pnpm test:visual` | Desktop/mobile light/dark screenshots for human review | Visual changes; after build |
+| `pnpm test:compatibility` | Detailed ID editor and Course/Booking preview regression coverage against the development host | Before accepting upstream upgrades |
+
+`pnpm verify` runs the owned checks, including the consumer. Production selection uses files and named viewport projects, never prose test titles. Every owned browser test runs on both desktop and mobile with isolated contexts. Browser failures retain traces/screenshots; CI uploads them even on failure.
+
+The compatibility suite is explicitly transitional: ID currently has core unit coverage but no equivalent full browser suite. Keep the existing editor scenarios until equivalent owner-side browser coverage is demonstrated. Do not duplicate new editor behavior tests here. Brand owns integration of the packages, not their entire UI. The suite retains development-only source-writer and lazy-loading checks which cannot simply be run against a production server. Its production-chunk scenario is selected by an explicit @production tag: set STUDIO_PRODUCTION=true and run pnpm test:compatibility after building when packaging changes. The normal development run reports that scenario as skipped.
+
+Nuxt runtime component tests are not needed for the current data adapters. Add `@nuxt/test-utils` with a separate Nuxt/Vitest project when a new component or composable genuinely needs Nuxt runtime isolation. Do not introduce a simulated Nuxt environment for pure data tests or test Nuxt UI internals again.
+
+#### Assertions that survive valid changes
+
+- Assert public output and user behavior. Prefer roles, labels and explicit public routes. Avoid utility-class names, generated DOM IDs, DOM nesting and source formatting.
+- Exact values are appropriate for input/output contracts and committed generated-file drift. Expected brand facts come from the source document, not copied hex literals.
+- Do not freeze marketing copy, menu lengths or the exact number of tabs. Test required destinations/options and outcomes.
+- Check overflow, scrolling and usable controls rather than exact component pixel dimensions. Pixel comparisons are not a universal quality gate.
+- Prefer retrying web assertions to sleeps. Do not update expected output just to turn a failed check green: explain the actual behavioral change.
+- Keep visual review artifacts out of Git. `test:visual` captures images; a passing capture is not a passed human visual review.
+- No coverage-percentage target: add a test only when it catches a concrete contract failure. Avoid duplicate assertions of framework behavior.
+
+Installation tabs use native Nuxt UI with an SSR command fallback and client-side mounting: the current MDC/Nuxt combination produces mismatched tab ARIA references across hydration. Keep the strict ARIA audit when revisiting that boundary; do not suppress the rule. Syntax examples use GitHub light/dark highlighting for readable contrast.
+
+#### Accessibility debt
+
+The owned suite runs axe for WCAG 2 A/AA, 2.1 AA and 2.2 AA on the homepage, overview and colors in both themes and viewport projects. It also checks the local reveal keyboard behavior and responsive table reachability. This does not certify WCAG conformance; screen-reader, focus-order and broader interaction review remain manual.
+
+Docus 5.12.3 has three inspected upstream findings. `tests/e2e/accessibility.spec.ts` permits only their specific nodes/rules, capped at one each per page, and reports them as annotations alongside the full axe result:
+
+- `IconMenuToggle`: mobile header button lacks an accessible name (`button-name`).
+- `DocsPageHeaderLinks`: copy dropdown trigger lacks an accessible name (`button-name`).
+- Docs page repository actions: focusable links inside `USeparator` (`nested-interactive`).
+
+No contrast, form-label or ARIA-reference rules are suppressed. Recheck these exceptions on each Docus upgrade; remove each once fixed. Do not broaden a selector or raise a cap without reviewing the actual new finding. Fixing these shared components belongs upstream; copying Docus pages into this brand just to silence the audit would create a second maintenance problem.
+
 ## Commits
 
 Use Conventional Commits.

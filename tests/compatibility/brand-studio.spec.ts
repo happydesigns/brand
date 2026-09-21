@@ -413,7 +413,7 @@ test('Course template exposes the real project workspace', async ({ page }) => {
   await page.screenshot({ path: 'test-results/studio-course-workspace.png', animations: 'disabled' })
 })
 
-test('production loads capability scene only when selected', async ({ page }, testInfo) => {
+test('production loads capability scene only when selected', { tag: '@production' }, async ({ page }, testInfo) => {
   test.skip(process.env.STUDIO_PRODUCTION !== 'true', 'Run against the production build with STUDIO_PRODUCTION=true.')
   const buildDir = process.env.HD_DOCS_BUILD_DIR ? resolve('docs', process.env.HD_DOCS_BUILD_DIR) : resolve('docs/node_modules/.cache/nuxt/.nuxt')
   const client = resolve(buildDir, 'dist/client')

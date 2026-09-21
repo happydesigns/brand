@@ -4,11 +4,13 @@ import { resolve, join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawn, spawnSync } from 'node:child_process'
 import { createServer } from 'node:net'
-import { chromium } from '@playwright/test'
+import { chromium, expect } from '@playwright/test'
 
 // Exercise the packed public API outside this repository and its workspace overrides.
 if (!process.env.npm_execpath) throw new Error('Run pnpm verify:consumer')
 const repository = resolve(import.meta.dirname, '..')
+const source = JSON.parse(readFileSync(join(repository, 'src/brand/brand.studio.json'), 'utf8'))
+const surfaces = { light: source.brand.colors.warmWhite, dark: source.brand.colors.graphite }
 const root = mkdtempSync(join(tmpdir(), 'brand-consumer-'))
 const artifacts = join(repository, '.tmp', 'consumer')
 mkdirSync(artifacts, { recursive: true })
@@ -39,6 +41,7 @@ file('app/app.config.ts', `export default defineAppConfig({ ui: { button: { defa
 file('app/app.vue', `<template><UApp><main class="p-8 space-y-6">
   <HDWordmark /><h1 class="text-3xl">Native brand consumer</h1>
   <UButton id="consumer-action">Consumer override</UButton>
+  <UButton id="explicit-size" size="sm">Consumer override</UButton>
   <UInput placeholder="Project name" /><UAlert title="Ready for review" />
   <UColorModeButton />
 </main></UApp></template>\n`)
@@ -76,13 +79,36 @@ try {
   await page.goto(url)
   await page.getByRole('heading', { name: 'Native brand consumer' }).waitFor()
   await page.getByRole('button', { name: /Switch to dark mode/ }).waitFor()
-  assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--ui-bg').trim().toLowerCase()), '#faf7f2')
-  assert.ok(await page.locator('#consumer-action').evaluate(el => el.classList.contains('text-base')), 'Consumer size override must win')
+  const checkSurface = async (mode) => {
+    await expect.poll(() => page.locator('body').evaluate((el, token) => {
+      const sample = document.createElement('span')
+      sample.style.backgroundColor = token
+      el.append(sample)
+      const expected = getComputedStyle(sample).backgroundColor
+      sample.remove()
+      return getComputedStyle(el).backgroundColor === expected
+    }, surfaces[mode]), { message: 'The rendered surface follows the brand source' }).toBe(true)
+  }
+  await checkSurface('light')
+  await expect.poll(async () => {
+    const overridden = await page.locator('#consumer-action').boundingBox()
+    const explicit = await page.locator('#explicit-size').boundingBox()
+    return overridden.height > explicit.height
+  }, { message: 'The consumer xl default renders larger than an explicit sm control' }).toBe(true)
+  const logo = page.getByRole('img', { name: 'happydesigns' })
+  await expect(logo).toBeVisible()
+  await expect(logo.locator('img:visible')).toHaveCount(1)
+  for (const image of await logo.locator('img:visible').all()) {
+    expect(await image.evaluate(async (el) => {
+      await el.decode()
+      return el.naturalWidth
+    })).toBeGreaterThan(0)
+  }
   assert.equal((await fetch(`${url}/favicon.svg`)).status, 200)
   await page.screenshot({ path: join(artifacts, 'light.png') })
   await page.getByRole('button', { name: /Switch to dark mode/ }).click()
   await page.locator('html.dark').waitFor()
-  assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--ui-bg').trim()), '#242423')
+  await checkSurface('dark')
   await page.screenshot({ path: join(artifacts, 'dark.png') })
   assert.deepEqual(errors, [])
   writeFileSync(join(artifacts, 'result.json'), JSON.stringify({ root, installed: true, built: true, rendered: true, idRuntime: false, consumerOverride: true }, null, 2))

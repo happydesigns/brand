@@ -16,7 +16,7 @@
     "./styles.css": "./app/assets/css/main.css"
   },
   "scripts": {
-    "generate:layer": "vitest run --config scripts/vitest.generate.config.ts",
+    "generate:layer": "node --experimental-strip-types scripts/generate-brand-layer.mjs",
     "prebuild": "pnpm generate:layer && pnpm prepare:studio",
     "build": "nuxt build docs",
     "build:layer": "nuxt build",
@@ -26,17 +26,18 @@
     "prepare:docs": "node scripts/run-docs-check.mjs prepare docs",
     "prelint": "pnpm prepare:docs",
     "lint": "eslint .",
-    "pretest": "pnpm prepare:docs",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:e2e:production": "playwright test --config playwright.production.config.ts --project desktop",
-    "test:e2e:update": "playwright test --update-snapshots",
+    "test:e2e:production": "playwright test",
     "pretypecheck": "pnpm generate:layer",
     "typecheck": "node scripts/run-docs-check.mjs typecheck docs",
-    "verify": "pnpm lint && pnpm test && pnpm typecheck && pnpm test:e2e && pnpm build && pnpm test:e2e:production",
+    "verify": "pnpm lint && pnpm test && pnpm typecheck && pnpm typecheck:tests && pnpm build && pnpm test:e2e && pnpm verify:consumer",
     "prepare:studio": "id-studio-package --source vendor/id-b30a252.tgz --public-dir docs/public --sha256 10041eac628a35711192d49f27cd9c186dad05e75f9a1fbea0bb8dd746b4804b",
     "verify:studio-export": "node scripts/verify-studio-export.mjs",
-    "verify:consumer": "pnpm generate:layer && node scripts/verify-layer-consumer.mjs"
+    "verify:consumer": "pnpm generate:layer && node scripts/verify-layer-consumer.mjs",
+    "test:compatibility": "playwright test --config playwright.compatibility.config.ts",
+    "test:visual": "playwright test --config playwright.visual.config.ts",
+    "typecheck:tests": "tsc --noEmit -p tests/tsconfig.json"
   },
   "dependencies": {
     "@nuxt/ui": "^4.11.1",
@@ -57,6 +58,7 @@
     "@playwright/test": "^1.62.1",
     "@takumi-rs/core": "1.8.7",
     "@tiptap/y-tiptap": "^3.0.8",
+    "@types/node": "^22.20.4",
     "docus": "^5.12.3",
     "eslint": "^10.8.1",
     "nuxt": "^4.5.2",
