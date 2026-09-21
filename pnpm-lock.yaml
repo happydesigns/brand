@@ -49,8 +49,8 @@ importers:
         specifier: file:../course/packages/nuxt
         version: file:../course/packages/nuxt(add3bbf143e59d0a36a69cd39c438bcf)
       '@happydesigns/id':
-        specifier: file:vendor/id-b30a252.tgz
-        version: file:vendor/id-b30a252.tgz(295ec435bd320d1cc2e44cf22ff2888c)
+        specifier: file:vendor/id-0.2.0-457a2307249b.tgz
+        version: file:vendor/id-0.2.0-457a2307249b.tgz(295ec435bd320d1cc2e44cf22ff2888c)
       '@iconify-json/lucide':
         specifier: ^1.2.123
         version: 1.2.123
@@ -1004,9 +1004,9 @@ packages:
     engines: {node: '>=22.0.0'}
     hasBin: true
 
-  '@happydesigns/id@file:vendor/id-b30a252.tgz':
-    resolution: {integrity: sha512-SZ7HGykMwxI3pKkDOC/x6B3DazNX6rl4wZGbmkXp0OmeZeqR/QjhPkHw2+jQUzPFVHoHrtOoUxE7kPt7AhYzpw==, tarball: file:vendor/id-b30a252.tgz}
-    version: 0.1.0
+  '@happydesigns/id@file:vendor/id-0.2.0-457a2307249b.tgz':
+    resolution: {integrity: sha512-ozOKaymII2H5tx6kEYABX+JYRKBl9v05fkLq0q/NqLMaS1v/RqLjO9mP8IpmH4zmcqECqeWqF8HlqdvyacMVWA==, tarball: file:vendor/id-0.2.0-457a2307249b.tgz}
+    version: 0.2.0
     hasBin: true
     peerDependencies:
       tailwindcss: ^4.0.0
@@ -9081,7 +9081,7 @@ snapshots:
       - rangi
       - shiki
 
-  '@happydesigns/id@file:vendor/id-b30a252.tgz(295ec435bd320d1cc2e44cf22ff2888c)':
+  '@happydesigns/id@file:vendor/id-0.2.0-457a2307249b.tgz(295ec435bd320d1cc2e44cf22ff2888c)':
     dependencies:
       '@nuxt/kit': 4.5.2(magic-string@1.3.1)(magicast@0.5.3)(oxc-parser@0.141.0)(rolldown@1.2.4)(unplugin@3.3.0(esbuild@0.27.7)(rolldown@1.2.4)(rollup@4.62.2)(vite@8.2.1(@types/node@22.20.4)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.46.1)(yaml@2.9.0)))
       '@nuxt/schema': 4.5.2

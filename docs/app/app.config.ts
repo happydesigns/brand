@@ -6,7 +6,7 @@ import studioDocument from '../../src/brand/brand.studio.json'
 
 export default defineAppConfig({
   idStudio: {
-    packageAsset: '/studio-packages/id-0.1.0-10041eac628a.tgz',
+    packageAsset: '/studio-packages/id-0.2.0-457a2307249b.tgz',
     document: parseStudioDocument(studioDocument),
     sourcePath: 'src/brand/brand.studio.json',
     home: '/',

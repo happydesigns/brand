@@ -200,7 +200,7 @@ can replace Docus navigation, metadata and footer.
 
 ## Studio project downloads
 
-ID's authoring dependency is pinned to `vendor/id-b30a252.tgz`, built from commit `b30a252`. Its SHA-256 is `10041eac628a35711192d49f27cd9c186dad05e75f9a1fbea0bb8dd746b4804b`. `pnpm prepare:studio` validates the archive and copies it to the content-addressed `/studio-packages/id-0.1.0-10041eac628a.tgz` URL used by Studio exports. Updating ID means reviewing a new archive, updating the dependency, checksum and URL together, and rerunning validation. No live sibling checkout is consulted.
+ID's authoring dependency is pinned to `vendor/id-0.2.0-457a2307249b.tgz`, built from commit `a2f4ca4`. Its SHA-256 is `457a2307249b9b706fb43112e9a64917395aaed676446e50aaac5be3433f4904`. `pnpm prepare:studio` validates the archive and copies it to the content-addressed `/studio-packages/id-0.2.0-457a2307249b.tgz` URL used by Studio exports. Updating ID means reviewing a new archive, updating the dependency, checksum and URL together, and rerunning validation. No live sibling checkout is consulted.
 
 The archive is bundled into Studio project ZIPs so recipients can install and build without sibling repositories. The public copy is ignored by Git. Neither `vendor/` nor the guide is part of the published Brand runtime layer.
 
