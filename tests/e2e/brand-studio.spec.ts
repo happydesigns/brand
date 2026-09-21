@@ -10,6 +10,15 @@ import { brandActions, choose, closeEditor, openPanel, previewSettings, setCompa
 
 const draft = (page: import('@playwright/test').Page) => page.frameLocator('iframe[title="Draft brand preview"]')
 
+async function groupId(surface: import('@playwright/test').Page | import('@playwright/test').FrameLocator) {
+  const input = surface.getByRole('textbox', { name: 'Group ID', exact: true })
+  if (!await input.isVisible()) {
+    await surface.getByRole('button', { name: /^Course parameters/ }).click()
+  }
+  await expect(input).toBeVisible()
+  return input
+}
+
 async function projectAction(page: import('@playwright/test').Page, action: string) {
   if (['Review changes', 'Download'].includes(action)) {
     await closeEditor(page)
@@ -337,11 +346,11 @@ test('capability template shares real course navigation and isolates learner sta
   await expect(async () => {
     await page.getByRole('checkbox').first().check()
   }).toPass({ timeout: 15000 })
-  await page.getByRole('textbox', { name: 'Group ID', exact: true }).fill('ABC')
-  await page.getByRole('textbox', { name: 'Group ID', exact: true }).press('Tab')
+  await (await groupId(page)).fill('ABC')
+  await (await groupId(page)).press('Tab')
   await page.reload()
   await expect(page.getByRole('checkbox').first()).toBeChecked()
-  await expect(page.getByRole('textbox', { name: 'Group ID', exact: true })).toHaveValue('ABC')
+  await expect((await groupId(page))).toHaveValue('ABC')
   const savedProgress = await page.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith('course'))))
   await page.goto('/studio?browse=true')
   await expect(draft(page).getByRole('textbox', { name: 'Your email' })).toBeVisible({ timeout: 30000 })
@@ -361,10 +370,10 @@ test('capability template shares real course navigation and isolates learner sta
   await expect(original.getByRole('heading', { name: 'Getting Started', exact: true })).toBeVisible({ timeout: 30000 })
   const checkpoint = draft(page).getByRole('checkbox').first()
   await expect(checkpoint).not.toBeChecked()
-  await expect(draft(page).getByRole('textbox', { name: 'Group ID', exact: true })).toHaveValue('')
+  await expect((await groupId(draft(page)))).toHaveValue('')
   await checkpoint.check()
-  await draft(page).getByRole('textbox', { name: 'Group ID', exact: true }).fill('XYZ')
-  await draft(page).getByRole('textbox', { name: 'Group ID', exact: true }).press('Tab')
+  await (await groupId(draft(page))).fill('XYZ')
+  await (await groupId(draft(page))).press('Tab')
   await expect(checkpoint).toBeChecked()
   await expect(original.getByRole('checkbox').first()).not.toBeChecked()
   await setMode(page, 'Dark')
@@ -374,9 +383,9 @@ test('capability template shares real course navigation and isolates learner sta
   await expect(draft(page).getByRole('heading', { name: 'Courses', exact: true })).toBeVisible()
   await lesson(page)
   await expect(checkpoint).toBeChecked()
-  await expect(draft(page).getByRole('textbox', { name: 'Group ID', exact: true })).toHaveValue('XYZ')
+  await expect((await groupId(draft(page)))).toHaveValue('XYZ')
   await expect(original.getByRole('checkbox').first()).not.toBeChecked()
-  await expect(original.getByRole('textbox', { name: 'Group ID', exact: true })).toHaveValue('')
+  await expect((await groupId(original))).toHaveValue('')
   expect(await page.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith('course'))))).toEqual(savedProgress)
   await page.screenshot({ path: 'test-results/studio-course-compare.png', animations: 'disabled' })
 })
