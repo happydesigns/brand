@@ -80,32 +80,27 @@ const { data: parsedSteps } = await useAsyncData(
 </script>
 
 <template>
-  <!-- Keep the initial command readable in SSR; mount tab IDs together after hydration. -->
-  <ClientOnly v-if="layout === 'tabs'">
-    <UTabs
-      default-value="install"
-      :items="[
-        { label: 'Terminal', value: 'install' },
-        { label: 'nuxt.config.ts', value: 'config' },
-        { label: 'app/assets/css/main.css', value: 'styles' }
-      ]"
-      class="[&_pre]:my-0"
-    >
-      <template #content="{ item }">
-        <div>
-          <MDCRenderer
-            v-if="parsedSteps?.[item.value as 'install' | 'config' | 'styles']?.body"
-            :body="parsedSteps[item.value as 'install' | 'config' | 'styles']!.body"
-            :data="parsedSteps[item.value as 'install' | 'config' | 'styles']!.data"
-            :tag="false"
-          />
-        </div>
-      </template>
-    </UTabs>
-    <template #fallback>
-      <pre class="overflow-x-auto rounded-md border border-default bg-code p-4"><code>{{ resolvedSnippets.installCommand }}</code></pre>
+  <UTabs
+    v-if="layout === 'tabs'"
+    default-value="install"
+    :items="[
+      { label: 'Terminal', value: 'install' },
+      { label: 'nuxt.config.ts', value: 'config' },
+      { label: 'app/assets/css/main.css', value: 'styles' }
+    ]"
+    class="[&_pre]:my-0"
+  >
+    <template #content="{ item }">
+      <div>
+        <MDCRenderer
+          v-if="parsedSteps?.[item.value as 'install' | 'config' | 'styles']?.body"
+          :body="parsedSteps[item.value as 'install' | 'config' | 'styles']!.body"
+          :data="parsedSteps[item.value as 'install' | 'config' | 'styles']!.data"
+          :tag="false"
+        />
+      </div>
     </template>
-  </ClientOnly>
+  </UTabs>
   <ol
     v-else
     class="grid gap-6 [&_.group>div:first-child]:!bg-default [&_.group>pre]:!bg-elevated"

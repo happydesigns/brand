@@ -136,7 +136,7 @@ Nuxt runtime component tests are not needed for the current data adapters. Add `
 - Keep visual review artifacts out of Git. `test:visual` captures images; a passing capture is not a passed human visual review.
 - No coverage-percentage target: add a test only when it catches a concrete contract failure. Avoid duplicate assertions of framework behavior.
 
-Installation tabs use native Nuxt UI with an SSR command fallback and client-side mounting: the current MDC/Nuxt combination produces mismatched tab ARIA references across hydration. Keep the strict ARIA audit when revisiting that boundary; do not suppress the rule. Syntax examples use GitHub light/dark highlighting for readable contrast.
+Installation tabs use native Nuxt UI with SSR. ID 0.2 preserves the Vue hook registration needed for stable hydration IDs. Keep the strict ARIA audit; do not suppress the rule. Syntax examples use GitHub light/dark highlighting for readable contrast.
 
 #### Accessibility debt
 
