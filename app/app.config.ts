@@ -84,7 +84,7 @@ export default defineAppConfig({
     },
     "colors": {
       "primary": "coral",
-      "secondary": "dusk",
+      "secondary": "plum",
       "success": "meadow",
       "info": "azure",
       "warning": "butter",

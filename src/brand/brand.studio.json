@@ -153,7 +153,7 @@
     },
     "roles": {
       "signature": "coral",
-      "technical": "dusk",
+      "technical": "plum",
       "positive": "meadow",
       "informational": "azure",
       "caution": "butter",
@@ -429,7 +429,7 @@
       },
       "colors": {
         "primary": "coral",
-        "secondary": "dusk",
+        "secondary": "plum",
         "success": "meadow",
         "info": "azure",
         "warning": "butter",

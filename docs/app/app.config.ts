@@ -6,13 +6,6 @@ import studioDocument from '../../src/brand/brand.studio.json'
 
 const host = parseStudioDocument(studioDocument)
 
-// Compare secondary colors without changing the shipped theme or saved drafts.
-const plum = structuredClone(studioDocument)
-plum.theme.name = 'plum'
-plum.theme.label = 'Plum'
-plum.theme.description = 'happydesigns with Plum instead of Dusk for secondary actions.'
-plum.theme.ui.colors.secondary = 'plum'
-
 export default defineAppConfig({
   guideNavigation: {
     chapterLink: 'inline-flex items-center py-2.5 font-medium text-highlighted hover:underline underline-offset-4 focus-visible:outline-primary aria-[current=page]:font-semibold'
@@ -24,7 +17,7 @@ export default defineAppConfig({
   },
   idStudio: {
     document: host,
-    brands: { plum: parseStudioDocument(plum) } as Record<string, typeof host>,
+    brands: {} as Record<string, typeof host>,
     sourcePath: 'src/brand/brand.studio.json',
     home: '/',
     documentation: '/docs/guide/overview',

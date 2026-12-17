@@ -91,7 +91,7 @@ export const brandGuide = {
     { name: 'Graphite', token: 'graphite', hex: happydesignsBrand.colors.graphite, role: 'Text and dark fills', usage: 'Use for primary text, high-emphasis panels, and dark mode base.' },
     { name: 'Coral', token: 'coral', hex: happydesignsBrand.colors.coral[400], role: 'Signature accent', usage: 'Use sparingly for action emphasis, focus, and brand punctuation.' },
     { name: 'Peach', token: 'peach', hex: happydesignsBrand.colors.peach[200], role: 'Logo and illustration', usage: 'Use for warm fields, gentle section contrast, and identity moments.' },
-    { name: 'Dusk', token: 'dusk', hex: happydesignsBrand.colors.dusk[500], role: 'Technical counterweight', usage: 'Use for secondary actions, diagrams, and analytical context.' },
+    { name: 'Plum', token: 'plum', hex: happydesignsBrand.colors.plum[500], role: 'Secondary accent', usage: 'Use for secondary actions and supporting details.' },
     { name: 'Butter', token: 'butter', hex: happydesignsBrand.colors.butter[500], role: 'Soft warning', usage: 'Use for caution states that should not feel alarming.' },
     { name: 'Azure', token: 'azure', hex: happydesignsBrand.colors.azure[500], role: 'Quiet information', usage: 'Use for labels, metadata, and non-primary informational moments.' },
     { name: 'Meadow', token: 'meadow', hex: happydesignsBrand.colors.meadow[500], role: 'Constructive success', usage: 'Use for confirmations, progress, and positive validation.' },

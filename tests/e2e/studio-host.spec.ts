@@ -845,17 +845,14 @@ test('standalone studio uses the selected guide wordmark colors', async ({ page 
   await expect(dot).toHaveCSS('fill', accent)
 })
 
-test('Plum changes the secondary role across the guide and Studio', async ({ page }) => {
+test('happydesigns uses Plum as its secondary color in both modes', async ({ page }) => {
   await page.goto('/')
   const section = page.locator('#action')
   const secondary = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ui-secondary').trim().toUpperCase())
-  await expect.poll(secondary).toBe(source.brand.colors.dusk[500])
-  await section.getByRole('button', { name: /Choose theme/ }).click()
-  await page.getByRole('menuitemcheckbox', { name: 'Plum' }).click()
   await expect.poll(secondary).toBe(source.brand.colors.plum[500])
   await section.getByRole('link', { name: 'Open Brand Studio' }).click()
   const studio = page.getByRole('dialog', { name: 'Brand Studio' }).frameLocator('iframe')
-  await expect(studio.getByRole('button', { name: 'Brand picker' })).toHaveText('Plum')
+  await expect(studio.getByRole('button', { name: 'Brand picker' })).toHaveText('happydesigns')
   await studio.getByRole('button', { name: 'Close Brand Studio' }).click()
   await expect(page.getByRole('dialog', { name: 'Brand Studio' })).toBeHidden()
   await page.goto('/docs/guide/colors')
@@ -863,6 +860,4 @@ test('Plum changes the secondary role across the guide and Studio', async ({ pag
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.reload()
   await expect.poll(secondary).toBe(source.brand.colors.plum[400])
-  await page.getByRole('button', { name: 'Restore original theme' }).click()
-  await expect.poll(secondary).toBe(source.brand.colors.dusk[400])
 })
