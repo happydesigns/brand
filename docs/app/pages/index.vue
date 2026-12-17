@@ -25,7 +25,7 @@ const guide = useHappydesignsGuide()
   <div>
     <UPageHero
       class="guide-hero overflow-clip shadow-[0_1px_0_var(--ui-border)]"
-      :ui="{ container: 'lg:py-24 xl:py-28', links: linkLayout }"
+      :ui="{ container: 'lg:py-24 xl:py-28', title: 'leading-[1.125]', links: linkLayout }"
       orientation="horizontal"
       :links="guideActions"
     >
