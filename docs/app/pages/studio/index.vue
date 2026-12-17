@@ -63,16 +63,20 @@ onBeforeUnmount(() => {
 
 <template>
   <div :class="{ 'guide-workspace': integrated }">
-    <div
+    <button
       v-if="integrated"
-      class="studio-brand"
+      type="button"
+      aria-label="Minimize Brand Studio"
+      title="Minimize Brand Studio"
+      class="studio-brand cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      @click="close"
     >
       <HDMark
         variant="symbol"
         class="size-8 lg:hidden"
       />
       <HDMark class="hidden h-6 w-auto lg:block" />
-    </div>
+    </button>
     <IdBrandStudio>
       <template #host-logo>
         <HDMark
@@ -89,7 +93,7 @@ onBeforeUnmount(() => {
       title="Close Brand Studio (Alt + Shift + S)"
       variant="ghost"
       color="neutral"
-      class="absolute end-3 top-4"
+      class="studio-close absolute end-3 top-4"
       @click="close"
     />
   </div>
@@ -185,7 +189,7 @@ onBeforeUnmount(() => {
     grid-area: 2 / 1 / 3 / -1;
     justify-self: center;
   }
-  .guide-workspace > button,
+  .guide-workspace > .studio-close,
   .studio-brand {
     top: 12px;
   }
@@ -195,7 +199,7 @@ onBeforeUnmount(() => {
     --studio-gutter: 1rem;
     --studio-logo-space: 40px;
   }
-  .guide-workspace > button {
+  .guide-workspace > .studio-close {
     inset-inline-end: var(--studio-gutter);
   }
   .guide-workspace :deep(.studio-scenes .studio-scene-trigger) {
