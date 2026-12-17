@@ -75,7 +75,7 @@ test('color mode changes the rendered guide and survives reload', async ({ page 
 })
 
 test('long guide content wraps or scrolls without being clipped', async ({ page }) => {
-  await page.goto('/docs/guide/colors')
+  await page.goto('/docs/guide/design-tokens')
   const table = page.getByRole('table').filter({ hasText: 'bg-default' }).first()
   await expect(table).toBeVisible()
   // Stress the real table with a long token; assert behavior, not its wrapper class.

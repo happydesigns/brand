@@ -114,7 +114,19 @@ test('logo paint follows the active palette and survives reload', async ({ page 
   await page.reload()
   await expect(dot).toHaveCSS('fill', primary)
   await page.emulateMedia({ colorScheme: 'dark' })
-  await expect(dot).toHaveCSS('fill', await signatureDot.evaluate(el => getComputedStyle(el).fill))
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  // Wait for both marks to repaint after hydration, including the offscreen footer.
+  await signature.scrollIntoViewIfNeeded()
+  const onInk = await page.evaluate(() => {
+    const sample = document.createElement('span')
+    sample.style.color = 'var(--guide-on-ink)'
+    document.body.append(sample)
+    const color = getComputedStyle(sample).color
+    sample.remove()
+    return color
+  })
+  await expect(signatureDot).toHaveCSS('fill', onInk)
+  await expect(dot).toHaveCSS('fill', onInk)
   await page.getByRole('button', { name: 'Restore original theme' }).click()
   await expect(dot).toHaveCSS('fill', 'rgb(242, 133, 100)')
   await expect(wordmark.locator('path').first()).toHaveCSS('fill', 'rgb(250, 247, 242)')

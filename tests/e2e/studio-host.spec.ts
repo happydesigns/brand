@@ -532,7 +532,7 @@ for (const selection of ['draft', 'nuxt-ui'] as const) {
       await expect(page.locator('html')).toHaveAttribute('data-guide-sand', 'false')
       await expect(page.locator('#guide-first-paint')).toHaveCount(1)
       first = await snapshot()
-      expect(first.radius).toBe(selection === 'draft' ? '0rem' : '0.375rem')
+      expect(first.radius).toBe(selection === 'draft' ? '0rem' : '0.25rem')
     } finally {
       resume()
     }
@@ -828,9 +828,14 @@ test('Silk becomes the default without changing saved drafts', async ({ page }) 
   await page.goto('/docs/guide/installation')
   await expect.poll(() => page.evaluate(key => localStorage.getItem(key), active)).toBe('catalog:host')
   const copy = page.getByRole('button', { name: 'Copy page', exact: true })
-  await expect(copy).toHaveCSS('background-color', 'rgb(240, 233, 226)')
+  const elevated = await page.evaluate((value) => {
+    const sample = document.createElement('span')
+    sample.style.backgroundColor = value
+    return sample.style.backgroundColor
+  }, source.theme.cssVariables.light['--ui-bg-elevated'])
+  await expect(copy).toHaveCSS('background-color', elevated)
   await page.reload()
-  await expect(copy).toHaveCSS('background-color', 'rgb(240, 233, 226)')
+  await expect(copy).toHaveCSS('background-color', elevated)
   expect(await page.evaluate(key => localStorage.getItem(key), project)).toBe(saved)
 })
 

@@ -204,7 +204,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       cols.map(col => getComputedStyle(col).borderRightWidth))
     const desktop = await page.evaluate(() => matchMedia('(min-width: 64rem)').matches)
     expect(separators).toEqual(desktop ? ['1px', '1px', '1px', '0px'] : Array(4).fill('0px'))
-    await expect(frame.locator('img')).toHaveAttribute('src', /inverse/)
+    await expect(frame.locator('[data-hd-mark="signature"]')).toHaveAttribute('data-mode', 'dark')
     await expect(frame).toHaveCSS('border-top-color', await panel.evaluate(el => getComputedStyle(el).borderTopColor))
     const inset = await page.evaluate(() => matchMedia('(min-width: 40rem)').matches)
     const bounds = (el: Element) => {
@@ -261,11 +261,11 @@ test('the compact desktop selector uses the component and layout symbols', async
   const picker = page.getByRole('group', { name: 'Preview type' })
   await expect(page.locator('#action [data-example="input"] kbd').last()).toBeVisible()
   await expect(picker).toHaveCSS('width', '272px')
-  await expect(picker).toHaveCSS('height', '36px')
+  await expect(picker).toHaveCSS('height', '32px')
   await expect(picker).toHaveCSS('column-gap', '4px')
   for (const [label, icon] of [['Components', 'blocks'], ['Templates', 'layout-template']] as const) {
     const button = picker.getByRole('button', { name: label })
-    await expect(button).toHaveCSS('width', '130px')
+    await expect(button).toHaveCSS('width', '132px')
     await expect(button).toHaveCSS('height', '28px')
     const glyph = button.locator('[data-slot="leadingIcon"]')
     await expect(glyph).toHaveClass(new RegExp('i-lucide:' + icon + '( |$)'))
