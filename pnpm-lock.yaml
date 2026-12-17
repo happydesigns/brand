@@ -15,7 +15,7 @@ patchedDependencies:
     hash: 06422e1e2ed5c29c4ede743c4dd263160120f98a46a96e3b7e4976aa2ec6fff9
     path: patches/@nuxt__content@3.17.0.patch
   docus@5.15.1:
-    hash: 5b92c045c69b352aed3813dac0c53a9e79bd51220f390fef4a67db7ef09e85de
+    hash: 9ec8a055cf4ff0e1766ccc6310bb7a0d65a3831f91aeec53cca822b32d101b22
     path: patches/docus@5.15.1.patch
 
 importers:
@@ -91,7 +91,7 @@ importers:
         version: 22.20.8
       docus:
         specifier: ^5.15.1
-        version: 5.15.1(patch_hash=5b92c045c69b352aed3813dac0c53a9e79bd51220f390fef4a67db7ef09e85de)(008e5ace347d888e250d152d82a6f9fc)
+        version: 5.15.1(patch_hash=9ec8a055cf4ff0e1766ccc6310bb7a0d65a3831f91aeec53cca822b32d101b22)(008e5ace347d888e250d152d82a6f9fc)
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -12748,7 +12748,7 @@ snapshots:
   diff@8.0.4:
     optional: true
 
-  docus@5.15.1(patch_hash=5b92c045c69b352aed3813dac0c53a9e79bd51220f390fef4a67db7ef09e85de)(008e5ace347d888e250d152d82a6f9fc):
+  docus@5.15.1(patch_hash=9ec8a055cf4ff0e1766ccc6310bb7a0d65a3831f91aeec53cca822b32d101b22)(008e5ace347d888e250d152d82a6f9fc):
     dependencies:
       '@ai-sdk/gateway': 4.0.169(zod@4.6.7)
       '@ai-sdk/mcp': 2.0.116(zod@4.6.7)

@@ -47,16 +47,7 @@ index dfd7d1e..dab4ba0 100644
 diff --git a/app/components/app/AppHeader.vue b/app/components/app/AppHeader.vue
 --- a/app/components/app/AppHeader.vue
 +++ b/app/components/app/AppHeader.vue
-@@ -34,8 +34,6 @@
-     </template>
- 
-     <template #right>
--      <AppHeaderCTA />
--
-       <template v-if="isAssistantEnabled">
-         <LazyAssistantChat />
-       </template>
-@@ -55,15 +53,14 @@
+@@ -55,15 +55,12 @@
          />
        </template>
  
@@ -65,16 +56,15 @@ diff --git a/app/components/app/AppHeader.vue b/app/components/app/AppHeader.vue
  
 -      <ClientOnly v-if="!forcedColorMode">
 -        <UColorModeButton />
-+      <UColorModeButton
-+        v-if="!forcedColorMode"
-+        color="neutral"
-+      />
- 
+-
 -        <template #fallback>
 -          <div class="h-8 w-8 animate-pulse bg-neutral-200 dark:bg-neutral-800 rounded-md" />
 -        </template>
 -      </ClientOnly>
-+      <AppHeaderCTA />
++      <UColorModeButton
++        v-if="!forcedColorMode"
++        color="neutral"
++      />
  
        <template v-if="links?.length">
          <UButton
