@@ -63,6 +63,16 @@ onBeforeUnmount(() => {
 
 <template>
   <div :class="{ 'guide-workspace': integrated }">
+    <div
+      v-if="integrated"
+      class="studio-brand"
+    >
+      <HDMark
+        variant="symbol"
+        class="size-8 lg:hidden"
+      />
+      <HDMark class="hidden h-6 w-auto lg:block" />
+    </div>
     <IdBrandStudio>
       <template #host-logo>
         <HDMark
@@ -91,56 +101,103 @@ onBeforeUnmount(() => {
   width: 100%;
   max-width: 1680px;
   margin: auto;
+  --studio-gutter: 12px;
+  --studio-logo-space: 44px;
+}
+.studio-brand {
+  position: absolute;
+  inset-inline-start: var(--studio-gutter);
+  top: 16px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+}
+.guide-workspace :deep(.studio-embedded) {
+  padding-inline: var(--studio-gutter);
 }
 .guide-workspace :deep(.studio-embedded .studio-header) {
-  padding-inline-end: 40px;
-  flex-wrap: nowrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem minmax(0, 1fr);
+  padding-inline: 0;
+  gap: 8px;
 }
 .guide-workspace :deep(.studio-embedded .studio-scenes) {
-  flex: 1 1 auto;
+  display: contents;
 }
-@media (width <= 700px) {
+.guide-workspace :deep(.studio-scenes > .studio-scene-pill) {
+  max-width: none;
+}
+.guide-workspace :deep(.studio-scenes > [aria-label="Brand selection"]) {
+  margin-inline-start: var(--studio-logo-space);
+  width: min(11rem, calc(100% - var(--studio-logo-space)));
+}
+.guide-workspace :deep(.studio-project-name)::before {
+  content: "";
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--ui-primary);
+}
+.guide-workspace :deep(.studio-embedded .studio-review) {
+  grid-area: 1 / 3;
+  margin-inline-end: 40px;
+}
+.guide-workspace :deep(.studio-scenes .template-switcher) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.guide-workspace :deep(.studio-scenes .studio-scene-trigger) {
+  padding-inline: 6px;
+}
+.guide-workspace :deep(.studio-scenes .templates-trigger) {
+  justify-content: center;
+}
+.guide-workspace :deep(.templates-trigger [data-slot="trailingIcon"]) {
+  margin-inline-start: 0;
+}
+.guide-workspace :deep(.template-switcher .components-label),
+.guide-workspace :deep(.studio-scenes .templates-trigger [data-slot="leadingIcon"]) {
+  display: inline-block;
+}
+@media (width >= 64rem) {
+  .guide-workspace {
+    --studio-logo-space: 160px;
+  }
+}
+@media (width < 50rem) {
   .guide-workspace :deep(.studio-embedded .studio-header) {
-    min-height: 56px;
-  }
-  .guide-workspace :deep(.studio-embedded .studio-scenes) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  }
-  .guide-workspace :deep(.studio-embedded .studio-scene-trigger) {
-    padding-inline: 4px;
-  }
-  .guide-workspace > button {
-    top: 12px;
-    inset-inline-end: 8px;
-  }
-}
-@media (width < 40rem) {
-  .guide-workspace :deep(.studio-embedded) {
-    padding-inline: 1rem;
-  }
-  .guide-workspace > button {
-    inset-inline-end: 1rem;
-  }
-}
-@media (width < 32rem) {
-  /* Give template navigation its own row alongside the canvas. */
-  .guide-workspace :deep(.studio-embedded .studio-header) {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) auto 32px;
     padding: 8px 0;
   }
-  .guide-workspace :deep(.studio-embedded .studio-scenes) {
-    display: contents;
-  }
-  .guide-workspace :deep(.studio-scenes > .studio-scene-pill) {
-    max-width: none;
+  .guide-workspace :deep(.studio-embedded .studio-review) {
+    grid-area: 1 / 2;
+    margin-inline-end: 0;
   }
   .guide-workspace :deep(.studio-scenes .template-switcher) {
     grid-area: 2 / 1 / 3 / -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 28rem;
+    justify-self: center;
   }
-  .guide-workspace :deep(.template-switcher .components-label) {
-    display: inline;
+  .guide-workspace > button,
+  .studio-brand {
+    top: 12px;
+  }
+}
+@media (width < 40rem) {
+  .guide-workspace {
+    --studio-gutter: 1rem;
+    --studio-logo-space: 40px;
+  }
+  .guide-workspace > button {
+    inset-inline-end: var(--studio-gutter);
+  }
+  .guide-workspace :deep(.studio-scenes > [aria-label="Brand selection"]) {
+    width: calc(100% - var(--studio-logo-space));
+  }
+  .guide-workspace :deep(.studio-scenes .studio-scene-trigger) {
+    gap: 4px;
+    padding-inline: 4px;
   }
 }
 @media (width < 22rem) {
@@ -150,11 +207,6 @@ onBeforeUnmount(() => {
   }
   .guide-workspace :deep(.studio-dock-settings) {
     gap: 0;
-  }
-}
-@media (width < 32rem), (701px <= width < 1100px) {
-  .guide-workspace :deep(.studio-scenes .templates-trigger [data-slot="leadingIcon"]) {
-    display: inline-block;
   }
 }
 </style>
