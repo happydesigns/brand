@@ -33,11 +33,8 @@ See CONTRIBUTING.md for the test strategy and separate upstream compatibility su
 `docs/tsconfig.json`. Lint and application typechecking prepare that directory
 automatically, without reusing a running dev server's generated types.
 
-CI checks out the same packages at pinned commits. For the private Booking
-repository, configure the `HAPPYDESIGNS_BOOKING_TOKEN` Actions secret with
-read-only repository contents access to `happydesigns/booking`. The default
-GitHub token can only read the current private repository. ID is installed from
-the reviewed archive committed under `vendor/`; no ID checkout or token is needed.
+CI installs the locked registry dependencies and applies the patches in
+`pnpm-workspace.yaml`. The guide needs no sibling checkouts or private Booking token.
 
 The repository and package root is the guide-free Nuxt layer. It registers `@nuxt/ui` and native generated app config, while the Docus application in `docs/` extends the root plus `@happydesigns/id/studio` and `@happydesigns/id/guide` and acts as its reference consumer. Downstream applications extend only `@happydesigns/brand`; they do not need id or Docus at runtime.
 
@@ -145,44 +142,10 @@ Open `/studio?browse=true` for Components and Templates. Customize opens Brand, 
 
 The short guide keeps palette meaning, typography, logos and voice. Nuxt UI owns the component API documentation. Legacy component-family URLs redirect to the shared preview. The [Installation chapter](docs/content/docs/01.guide/09.installation.md) at `/docs/guide/installation` explains how to add the layer to a Nuxt UI project.
 
-## Capability template previews
+## Template previews
 
-The docs host opts into `@happydesigns/course-nuxt/preview`. Its real `/courses`
-catalog, course and lesson routes, shared layout and Markdown content live in
-**course**. The Course playground and Studio render those same pages. There is
-no separate Academy implementation.
-The public brand layer does not extend Course; this dependency belongs only to the
-docs application. Selecting Course in Studio previews the brand in the full application;
-it does not add Course to an exported brand project.
-
-For this unpublished integration, keep `course` and `brand` as sibling
-checkouts. Run `pnpm --dir ../course --filter @happydesigns/course build`, then
-`pnpm install` here. Local file dependencies and the workspace core override model
-the package boundaries without publishing experimental versions. Refresh the local
-file package installation after changing a sibling package. Stop the Brand dev
-server, run `pnpm install --frozen-lockfile --ignore-scripts` in this repository,
-then restart `pnpm dev`. Existing files can reflect sibling edits through pnpm's
-hard links while newly added files are still missing from the installed package;
-refreshing the installation restores a consistent package file set. If a sibling's
-dependencies changed, use `pnpm install` and review the resulting lockfile changes.
-Rebuild the Course core or Booking first when their compiled output changed.
-Replace these local references with reviewed published versions together when
-releasing this pilot.
-
-The host pins one Nuxt Content version for Docus and Course. The existing database
-startup patch is retained for that version. ID's route-preview protocol opens
-`/courses` on selection and synchronizes course navigation between comparison
-frames. Each Studio frame keeps learner state in memory; normal Course visits
-retain browser persistence. The catalog, lessons, checkpoints and code workspace
-use the same components and content in both contexts.
-The host shell takes precedence over capability layers: keep Docus before the
-optional preview in the extends array. Otherwise an inherited foundation app shell
-can replace Docus navigation, metadata and footer.
-
-## Studio project downloads
-
-ID's authoring dependency is pinned to `vendor/id-0.2.0-457a2307249b.tgz`, built from commit `a2f4ca4`. Its SHA-256 is `457a2307249b9b706fb43112e9a64917395aaed676446e50aaac5be3433f4904`. `pnpm prepare:studio` validates the archive and copies it to the content-addressed `/studio-packages/id-0.2.0-457a2307249b.tgz` URL used by Studio exports. Updating ID means reviewing a new archive, updating the dependency, checksum and URL together, and rerunning validation. No live sibling checkout is consulted.
-
-The archive is bundled into Studio project ZIPs so recipients can install and build without sibling repositories. The public copy is ignored by Git. Neither `vendor/` nor the guide is part of the published Brand runtime layer.
+The default guide registers Landing and Docs. Course and Booking scenarios in
+`tests/compatibility` require a separate host that registers those preview layers.
+Checking out the repositories alone does not register them.
 
 The Docs template renders the actual Docus guide routes. Its header, search, page layout and navigation come from Docus; only the logo config, Studio shortcut and copyright slot are brand-specific. The same content works in the guide and the isolated Studio frame.

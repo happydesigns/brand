@@ -23,27 +23,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Checkout course preview package
-        uses: actions/checkout@v6
-        with:
-          repository: happydesigns/course
-          ref: a0f15945842e585ddadb3f10fbfde0058f475b5b
-          path: course
-
-      - name: Place course package for local dependency
-        run: mv course ../course
-
-      - name: Checkout booking preview package
-        uses: actions/checkout@v6
-        with:
-          repository: happydesigns/booking
-          ref: 510d0690c8dbfa420e71f9a5b2e2bc8fd636c76a
-          token: ${{ secrets.HAPPYDESIGNS_BOOKING_TOKEN || github.token }}
-          path: booking
-
-      - name: Place booking package for local dependency
-        run: mv booking ../booking
-
       - name: Install pnpm
         uses: pnpm/action-setup@v6
 
@@ -53,18 +32,8 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
 
-      - name: Build booking package
-        run: |
-          pnpm --dir ../booking install --frozen-lockfile --ignore-scripts
-          pnpm --dir ../booking build
-
-      - name: Build course core
-        run: |
-          pnpm --dir ../course install --frozen-lockfile --ignore-scripts
-          pnpm --dir ../course --filter @happydesigns/course build
-
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Install browser
         run: pnpm exec playwright install --with-deps chromium
