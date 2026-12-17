@@ -97,13 +97,10 @@ try {
   }, { message: 'The consumer xl default renders larger than an explicit sm control' }).toBe(true)
   const logo = page.getByRole('img', { name: 'happydesigns' })
   await expect(logo).toBeVisible()
-  await expect(logo.locator('img:visible')).toHaveCount(1)
-  for (const image of await logo.locator('img:visible').all()) {
-    expect(await image.evaluate(async (el) => {
-      await el.decode()
-      return el.naturalWidth
-    })).toBeGreaterThan(0)
-  }
+  const mark = logo.locator('svg[data-hd-mark]')
+  await expect(mark).toHaveCount(1)
+  await expect(mark).toBeVisible()
+  expect(await mark.locator('path').count()).toBeGreaterThan(0)
   assert.equal((await fetch(`${url}/favicon.svg`)).status, 200)
   await page.screenshot({ path: join(artifacts, 'light.png') })
   await page.getByRole('button', { name: /Switch to dark mode/ }).click()

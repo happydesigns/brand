@@ -1,12 +1,4 @@
 <script setup lang="ts">
-import lockupLight from '../../assets/logos/happydesigns-lockup.svg'
-import lockupDark from '../../assets/logos/happydesigns-lockup-inverse.svg'
-import wordmarkLight from '../../assets/logos/happydesigns-wordmark.svg'
-import wordmarkDark from '../../assets/logos/happydesigns-wordmark-inverse.svg'
-import symbol from '../../assets/logos/happydesigns-symbol.svg'
-import signatureLight from '../../assets/logos/happydesigns-signature.svg'
-import signatureDark from '../../assets/logos/happydesigns-signature-inverse.svg'
-
 const props = withDefaults(defineProps<{
   /**
    * wordmark  - typographic name only (default for headers and navigation)
@@ -47,21 +39,6 @@ const symbolSizeClass = computed(() => ({
 const sizeClass = computed(() =>
   props.variant === 'symbol' ? symbolSizeClass.value : heightClass.value
 )
-
-const lightSrc = computed(() => ({
-  lockup: lockupLight,
-  wordmark: wordmarkLight,
-  symbol,
-  signature: signatureLight
-})[props.variant])
-
-// The full symbol is a branded object; it does not invert between modes.
-const darkSrc = computed(() => ({
-  lockup: lockupDark,
-  wordmark: wordmarkDark,
-  symbol,
-  signature: signatureDark
-})[props.variant])
 </script>
 
 <template>
@@ -71,30 +48,11 @@ const darkSrc = computed(() => ({
     role="img"
     aria-label="happydesigns"
   >
-    <template v-if="mode === 'auto'">
-      <img
-        :src="lightSrc"
-        alt=""
-        aria-hidden="true"
-        class="block dark:hidden"
-        :class="sizeClass"
-      >
-      <img
-        :src="darkSrc"
-        alt=""
-        aria-hidden="true"
-        class="hidden dark:block"
-        :class="sizeClass"
-      >
-    </template>
-
-    <img
-      v-else
-      :src="mode === 'dark' ? darkSrc : lightSrc"
-      alt=""
-      aria-hidden="true"
-      class="block"
+    <HDMark
+      :variant="variant"
+      :mode="mode"
       :class="sizeClass"
-    >
+      aria-hidden="true"
+    />
   </component>
 </template>

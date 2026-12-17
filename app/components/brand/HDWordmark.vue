@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import wordmarkDark from '../../assets/logos/happydesigns-wordmark-inverse.svg'
-import wordmarkLight from '../../assets/logos/happydesigns-wordmark.svg'
-
 const props = withDefaults(defineProps<{
   size?: 'sm' | 'md' | 'lg'
   mode?: 'auto' | 'light' | 'dark' | 'mono'
@@ -23,30 +20,10 @@ const sizeClass = computed(() => ({
     role="img"
     aria-label="happydesigns"
   >
-    <template v-if="mode === 'auto'">
-      <img
-        :src="wordmarkLight"
-        alt=""
-        aria-hidden="true"
-        class="block dark:hidden"
-        :class="sizeClass"
-      >
-      <img
-        :src="wordmarkDark"
-        alt=""
-        aria-hidden="true"
-        class="hidden dark:block"
-        :class="sizeClass"
-      >
-    </template>
-
-    <img
-      v-else
-      :src="mode === 'dark' ? wordmarkDark : wordmarkLight"
-      alt=""
+    <HDMark
+      :mode="mode === 'mono' ? 'light' : mode"
       aria-hidden="true"
-      class="block"
       :class="sizeClass"
-    >
+    />
   </span>
 </template>
