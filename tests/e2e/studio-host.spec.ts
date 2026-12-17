@@ -247,6 +247,13 @@ test('theme picker, fullscreen and documentation share one selection', async ({ 
   await launch.click()
   const picker = studio.getByRole('button', { name: 'Brand picker' })
   await expect(picker).toHaveText('Nuxt UI')
+  if (page.viewportSize()!.width < 640) {
+    const canvas = studio.locator('.studio-canvas')
+    await expect(canvas).toBeVisible()
+    const bounds = await canvas.boundingBox()
+    expect(bounds!.x).toBe(16)
+    expect(bounds!.width).toBe(page.viewportSize()!.width - 32)
+  }
   await picker.click()
   await studio.getByRole('menuitem').filter({ hasText: 'happydesigns' }).first().click()
   await studio.getByRole('button', { name: 'Close Brand Studio' }).click()
@@ -324,6 +331,11 @@ test('draft toolbar shares one surface and preserves a visible desktop separator
     } else {
       await expect(views).not.toHaveCSS('border-radius', '0px')
       await expect(selected).not.toHaveCSS('border-radius', '0px')
+    }
+    if (page.viewportSize()!.width < 640) {
+      const panel = page.locator('footer .guide-footer-panel')
+      await expect(panel).toHaveCSS('border-left-color', 'rgba(0, 0, 0, 0)')
+      await expect(panel).toHaveCSS('border-right-color', 'rgba(0, 0, 0, 0)')
     }
     if (page.viewportSize()!.width > 800) {
       const line = section.locator('.showcase-toolbar [data-slot="border"]')

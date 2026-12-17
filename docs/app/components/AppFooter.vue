@@ -14,7 +14,7 @@ const contactLinks = [
 <template>
   <footer class="bg-default">
     <UContainer class="bg-inherit px-0">
-      <div class="border-x border-t border-(--guide-workbench-border) bg-[var(--guide-footer-bg,var(--guide-ink))] text-neutral-300 sm:rounded-t-xl">
+      <div class="guide-footer-panel border-x border-t border-(--guide-workbench-border) bg-[var(--guide-footer-bg,var(--guide-ink))] text-neutral-300 sm:rounded-t-xl">
         <div class="grid border-b border-(--guide-paper)/10 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div class="border-b border-(--guide-paper)/10 p-7 sm:p-10 lg:border-r lg:border-b-0">
             <HDLogo
@@ -79,3 +79,13 @@ const contactLinks = [
   </footer>
   <GuideStudioDialog />
 </template>
+
+<style scoped>
+/* On phones the panel reaches both screen edges. */
+@media (width < 40rem) {
+  html:not([data-guide-sand="true"]) .guide-footer-panel {
+    border-inline-color: transparent;
+    border-top-color: color-mix(in oklab, var(--guide-paper) 10%, transparent);
+  }
+}
+</style>

@@ -88,6 +88,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .guide-workspace {
   position: relative;
+  width: 100%;
   max-width: 1680px;
   margin: auto;
 }
@@ -111,6 +112,14 @@ onBeforeUnmount(() => {
   .guide-workspace > button {
     top: 12px;
     inset-inline-end: 8px;
+  }
+}
+@media (width < 40rem) {
+  .guide-workspace :deep(.studio-embedded) {
+    padding-inline: 1rem;
+  }
+  .guide-workspace > button {
+    inset-inline-end: 1rem;
   }
 }
 @media (width < 32rem) {
