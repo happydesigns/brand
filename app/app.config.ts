@@ -1,67 +1,6 @@
 // Generated from src/brand/brand.studio.json.
 export default defineAppConfig({
   "ui": {
-    "button": {
-      "defaultVariants": {
-        "color": "primary",
-        "size": "md"
-      },
-      "compoundVariants": [
-        {
-          "color": "primary",
-          "variant": "solid",
-          "class": "bg-inverted text-inverted hover:bg-inverted/90 active:bg-inverted focus-visible:ring-2 focus-visible:ring-primary"
-        },
-        {
-          "color": "neutral",
-          "variant": "outline",
-          "class": "border-default bg-elevated text-highlighted hover:bg-muted"
-        },
-        {
-          "color": "secondary",
-          "variant": "subtle",
-          "class": "bg-muted text-secondary hover:bg-accented"
-        }
-      ]
-    },
-    "badge": {
-      "defaultVariants": {
-        "color": "neutral",
-        "variant": "subtle",
-        "size": "sm"
-      },
-      "slots": {
-        "base": "rounded-full font-medium ring-1 ring-inset"
-      }
-    },
-    "card": {
-      "slots": {
-        "root": "rounded-sm bg-default shadow-none transition-colors",
-        "header": "border-b border-default",
-        "footer": "border-t border-default"
-      }
-    },
-    "pageCard": {
-      "slots": {
-        "root": "rounded-sm bg-default shadow-none transition-colors"
-      },
-      "variants": {
-        "variant": {
-          "outline": {
-            "root": "bg-default ring-default"
-          }
-        }
-      },
-      "compoundVariants": [
-        {
-          "variant": "outline",
-          "to": true,
-          "class": {
-            "root": "hover:bg-muted"
-          }
-        }
-      ]
-    },
     "pageHero": {
       "slots": {
         "container": "py-20 sm:py-24 lg:py-28 gap-10 sm:gap-y-14",
@@ -100,12 +39,6 @@ export default defineAppConfig({
         "topFooter": "bg-transparent"
       }
     },
-    "pageAnchors": {
-      "slots": {
-        "linkLeading": "bg-muted ring-default text-primary group-hover:bg-primary group-hover:ring-primary group-hover:text-inverted",
-        "link": "hover:text-primary"
-      }
-    },
     "pageHeader": {
       "slots": {
         "root": "relative border-b border-default py-8",
@@ -117,63 +50,6 @@ export default defineAppConfig({
         "link": "rounded-sm border border-default bg-default transition-colors hover:bg-muted",
         "linkLeading": "bg-muted ring-default group-hover:bg-primary/10 group-hover:ring-primary"
       }
-    },
-    "input": {
-      "slots": {
-        "base": "bg-default text-highlighted ring-default focus-visible:ring-primary"
-      }
-    },
-    "inputDate": {
-      "compoundVariants": [
-        {
-          "variant": "outline",
-          "class": {
-            "segment": "focus:bg-accented focus:text-highlighted"
-          }
-        }
-      ]
-    },
-    "inputTime": {
-      "compoundVariants": [
-        {
-          "variant": "outline",
-          "class": {
-            "segment": "focus:bg-accented focus:text-highlighted"
-          }
-        }
-      ]
-    },
-    "textarea": {
-      "slots": {
-        "base": "min-h-24 resize-y bg-default text-highlighted ring-default focus-visible:ring-primary"
-      }
-    },
-    "select": {
-      "slots": {
-        "base": "bg-default text-highlighted ring-default focus-visible:ring-primary"
-      }
-    },
-    "formField": {
-      "slots": {
-        "label": "text-sm font-medium text-highlighted",
-        "help": "text-xs/5 text-muted",
-        "hint": "font-mono text-xs text-muted"
-      }
-    },
-    "tabs": {
-      "defaultVariants": {
-        "color": "primary",
-        "variant": "link",
-        "size": "md"
-      }
-    },
-    "alert": {
-      "slots": {
-        "root": "rounded-sm border shadow-none"
-      }
-    },
-    "kbd": {
-      "base": "rounded-[3px] border border-default bg-elevated font-mono text-highlighted shadow-none"
     },
     "prose": {
       "pre": {
@@ -191,7 +67,7 @@ export default defineAppConfig({
       "code": {
         "variants": {
           "color": {
-            "neutral": "border border-default bg-elevated text-highlighted"
+            "neutral": "border border-default bg-muted text-highlighted"
           }
         }
       },
@@ -208,12 +84,22 @@ export default defineAppConfig({
     },
     "colors": {
       "primary": "coral",
-      "secondary": "petrol",
-      "success": "seafoam",
-      "info": "plum",
+      "secondary": "dusk",
+      "success": "meadow",
+      "info": "azure",
       "warning": "butter",
       "error": "rose",
       "neutral": "sand"
+    },
+    "button": {
+      "defaultVariants": {
+        "color": "neutral"
+      }
+    },
+    "tabs": {
+      "defaultVariants": {
+        "variant": "link"
+      }
     }
   },
   "brand": {

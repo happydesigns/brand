@@ -7,7 +7,7 @@ const props = withDefaults(defineProps<{
 
 const colorClass = computed(() => ({
   peach: 'bg-peach-200 text-graphite',
-  coral: 'bg-coral-500 text-graphite',
+  coral: 'bg-coral-400 text-graphite',
   petrol: 'bg-petrol-500 text-warm-white',
   butter: 'bg-butter-200 text-graphite',
   plum: 'bg-plum-300 text-graphite',

@@ -83,12 +83,19 @@ function contrastRatio(first: string, second: string) {
   return (lighter + 0.05) / (darker + 0.05)
 }
 
+const elevatedSurface = happydesignsBrand.colors.sand[200]
+
 describe('accessible text pairs', () => {
+  it('uses Sand 200 for the light elevated surface', () => {
+    expect(cssVariables.light['--ui-bg-elevated']).toBe('var(--color-sand-200)')
+  })
+
   it.each([
-    ['light primary', happydesignsBrand.colors.coral[700], happydesignsBrand.colors.warmWhite],
-    ['light success', happydesignsBrand.colors.seafoam[700], happydesignsBrand.colors.warmWhite],
-    ['light warning', happydesignsBrand.colors.butter[800], happydesignsBrand.colors.warmWhite],
+    ['light primary', happydesignsBrand.colors.coral[500], happydesignsBrand.colors.warmWhite],
+    ['light success', happydesignsBrand.colors.meadow[500], happydesignsBrand.colors.warmWhite],
+    ['light warning', happydesignsBrand.colors.butter[500], happydesignsBrand.colors.warmWhite],
     ['light body', happydesignsBrand.colors.sand[700], happydesignsBrand.colors.warmWhite],
+    ['muted on elevated', happydesignsBrand.colors.sand[700], elevatedSurface],
     ['light label', happydesignsBrand.colors.plum[600], happydesignsBrand.colors.warmWhite],
     ['dark body', happydesignsBrand.colors.sand[300], happydesignsBrand.colors.graphite],
     ['dark label', happydesignsBrand.colors.plum[300], happydesignsBrand.colors.graphite]
@@ -149,6 +156,40 @@ describe('public layer and guide separation', () => {
     expect(createBrandLayerFiles()['app/assets/css/brand.generated.css']).not.toContain('@import')
     for (const dependency of ['@happydesigns/id', 'docus']) {
       expect(manifest.dependencies).not.toHaveProperty(dependency)
+    }
+  })
+})
+
+describe.each([
+  {
+    label: 'happydesigns',
+    scales: Object.fromEntries(Object.values(happydesignsSemanticColors)
+      .filter(name => name !== 'sand')
+      .map(name => [name, happydesignsBrand.colors[name as keyof typeof happydesignsBrand.colors]])) as Record<string, Record<string, string>>,
+    roles: happydesignsSemanticColors
+  }
+])('$label semantic ramps', ({ scales, roles }) => {
+  for (const [name, scale] of Object.entries(scales)) {
+    it(name + ' darkens monotonically and supports both surface sets', () => {
+      const levels = Object.values(scale).map(relativeLuminance)
+      expect(levels).toHaveLength(11)
+      expect(levels.every((v, i) => !i || v < levels[i - 1]!)).toBe(true)
+      const light = cssVariables.light
+      for (const bg of ['#FFFFFF', light['--ui-bg'], light['--ui-bg-muted'], elevatedSurface]) {
+        expect(contrastRatio(scale[500]!, bg)).toBeGreaterThanOrEqual(4.5)
+      }
+      for (const bg of ['#242423', '#292827', '#302E2C', '#383532']) {
+        expect(contrastRatio(scale[400]!, bg)).toBeGreaterThanOrEqual(4.5)
+      }
+    })
+  }
+  it('uses the mapped Nuxt UI shades in both modes', () => {
+    for (const stop of [400, 500] as const) {
+      for (const [role, palette] of Object.entries(roles)) {
+        if (role === 'neutral') continue
+        expect(scales).toHaveProperty(palette)
+        expect(Reflect.get(cssVariables[stop === 500 ? 'light' : 'dark'], '--ui-' + role)).toBe('var(--ui-color-' + role + '-' + stop + ')')
+      }
     }
   })
 })
