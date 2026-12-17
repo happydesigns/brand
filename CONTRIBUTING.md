@@ -109,7 +109,7 @@ If tests are not practical for a change, note the reason in the pull request or 
 
 ### Test strategy and ownership
 
-The structure follows [Nuxt's testing guidance](https://nuxt.com/docs/4.x/getting-started/testing): keep plain Node tests separate from application tests. Browser checks follow [Playwright's behavior-first guidance](https://playwright.dev/docs/best-practices). This is our application of those recommendations, not an official Nuxt test policy.
+The structure follows [Nuxt's testing guidance](https://nuxt.com/docs/getting-started/testing): keep plain Node tests separate from application tests. Browser checks follow [Playwright's behavior-first guidance](https://playwright.dev/docs/best-practices). This is our application of those recommendations, not an official Nuxt test policy.
 
 | Suite | Responsibility | When |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ Nuxt runtime component tests are not needed for the current data adapters. Add `
 - Keep visual review artifacts out of Git. `test:visual` captures images; a passing capture is not a passed human visual review.
 - No coverage-percentage target: add a test only when it catches a concrete contract failure. Avoid duplicate assertions of framework behavior.
 
-Installation tabs use native Nuxt UI with SSR. ID 0.2 preserves the Vue hook registration needed for stable hydration IDs. Keep the strict ARIA audit; do not suppress the rule. Syntax examples use GitHub light/dark highlighting for readable contrast.
+Installation tabs use native Nuxt UI with SSR. ID preserves the Vue hook registration needed for stable hydration IDs. Keep the strict ARIA audit; do not suppress the rule. Syntax examples use GitHub light/dark highlighting for readable contrast.
 
 #### Accessibility debt
 

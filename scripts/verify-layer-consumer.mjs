@@ -28,9 +28,18 @@ function file(path, text) {
 run(['pack', '--pack-destination', root], repository)
 const archive = readdirSync(root).find(name => name.endsWith('.tgz'))
 assert.ok(archive)
+// Exercise exactly the versions resolved by this checkout's lockfile.
+function installedVersion(name) {
+  return JSON.parse(readFileSync(join(repository, 'node_modules', name, 'package.json'), 'utf8')).version
+}
 file('package.json', JSON.stringify({
   name: 'brand-consumer-check', private: true, type: 'module',
-  dependencies: { '@happydesigns/brand': `file:./${archive}`, 'nuxt': '4.7.1', '@nuxt/ui': '4.13.2', 'tailwindcss': '4.3.5' }
+  dependencies: {
+    '@happydesigns/brand': `file:./${archive}`,
+    'nuxt': installedVersion('nuxt'),
+    '@nuxt/ui': installedVersion('@nuxt/ui'),
+    'tailwindcss': installedVersion('tailwindcss')
+  }
 }, null, 2))
 file('nuxt.config.ts', `export default defineNuxtConfig({
   extends: ['@happydesigns/brand'], css: ['~/assets/css/main.css'],

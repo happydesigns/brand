@@ -2,7 +2,7 @@
 
 Nuxt UI brand layer for happydesigns: thoughtful design for the modern web.
 
-This package uses native Nuxt UI configuration with happydesigns Tailwind v4 theme tokens, Nuxt UI semantic color mappings, warm brand CSS variables, typography defaults, logos, and brand primitives. The repository also contains the brand guide as a separate consumer of the public layer and the optional `@happydesigns/id/studio` and `@happydesigns/id/guide` helpers.
+This package uses native Nuxt UI configuration with happydesigns Tailwind CSS theme tokens, Nuxt UI semantic color mappings, warm brand CSS variables, typography defaults, logos, and brand primitives. The repository also contains the brand guide as a separate consumer of the public layer and the optional `@happydesigns/id/studio` and `@happydesigns/id/guide` helpers.
 
 ## Brand sources and adapters
 

@@ -1,4 +1,4 @@
-// The prerender payload contains "system". Nuxt Color Mode 4.0.1 runs its
+// The prerender payload contains "system". Nuxt Color Mode runs its
 // persistence watcher immediately, before it resolves the browser setting.
 // Prevent the Studio shell and its frames from saving that placeholder.
 export default defineNuxtPlugin({
