@@ -43,7 +43,7 @@ const statusItems = [
         title="All checks passed."
       />
       <UButton
-        label="Submit"
+        label="Save changes"
         block
       />
     </div>

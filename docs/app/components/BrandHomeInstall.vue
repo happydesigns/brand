@@ -4,7 +4,7 @@ const links = [
     label: 'Use the brand',
     icon: 'i-lucide-arrow-right',
     trailing: true,
-    to: '/use'
+    to: '/docs/guide/installation'
   }
 ]
 </script>
@@ -33,9 +33,9 @@ const links = [
       <template #default>
         <div
           id="install-package"
-          class="h-full border-t border-default bg-transparent p-6 sm:p-8 lg:border-l lg:border-t-0 lg:p-10"
+          class="h-full border-t border-default bg-transparent p-3 sm:p-8 lg:border-l lg:border-t-0 lg:p-10"
         >
-          <div class="h-full rounded-sm border border-default bg-default p-5 sm:p-6">
+          <div class="h-full rounded-sm border border-default bg-default p-3 sm:p-6">
             <h3 class="mb-5 text-xl font-semibold text-highlighted">
               Build with the layer.
             </h3>

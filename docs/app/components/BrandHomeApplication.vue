@@ -73,7 +73,7 @@ const badgeUi = {
             <div class="flex flex-wrap items-center justify-between gap-3">
               <HDSectionLabel>component behavior</HDSectionLabel>
               <BrandHomeSectionLink
-                to="/studio?browse=true"
+                to="/?studio=true"
                 label="Open Brand Studio"
               />
             </div>

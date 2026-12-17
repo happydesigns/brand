@@ -83,7 +83,7 @@ const links = [
     label: 'Explore the brand',
     icon: 'i-lucide-arrow-right',
     trailing: true,
-    to: '/studio?browse=true'
+    to: '/#action'
   },
   {
     label: 'Brand principles',
