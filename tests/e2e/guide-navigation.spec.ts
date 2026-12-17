@@ -239,17 +239,21 @@ test('showcase fields stay legible in narrow and wide columns', async ({ page })
 
   for (const width of [320, 390, 640, 1024, 1280, 1554]) {
     await page.setViewportSize({ width, height: 850 })
-    const clipped = await gallery.evaluate((el) => {
-      const ctx = document.createElement('canvas').getContext('2d')!
+    // A resize can change the grid and the container queries before fonts settle.
+    await expect.poll(() => gallery.evaluate(async (el) => {
       const inputs = el.querySelectorAll<HTMLInputElement>('[data-example="input"] input, [data-example="report-bug"] input, [data-example="invite-team"] input[type="email"]')
-      return Array.from(inputs).filter((input) => {
+      await document.fonts.ready
+      const ctx = document.createElement('canvas').getContext('2d')!
+      return Array.from(inputs).flatMap((input) => {
         const style = getComputedStyle(input)
-        ctx.font = style.font
+        const textStyle = input.value ? style : getComputedStyle(input, '::placeholder')
+        ctx.font = textStyle.font || `${textStyle.fontWeight} ${textStyle.fontSize} ${textStyle.fontFamily}`
         const space = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
-        return ctx.measureText(input.value || input.placeholder).width > space + 1
-      }).map(input => input.placeholder || input.getAttribute('aria-label'))
-    })
-    expect(clipped, 'Visible field text at ' + width).toEqual([])
+        const text = input.value || input.placeholder
+        const measured = ctx.measureText(text).width
+        return measured > space + 1 ? [{ text, measured, space, font: ctx.font }] : []
+      })
+    }), { message: 'Visible field text at ' + width }).toEqual([])
     const labels = gallery.locator('[data-example="tabs"] [role="tab"] [data-slot="label"], [data-example="report-bug"] [role="combobox"] [data-slot="value"]')
     await expect(labels).toHaveCount(4)
     expect(await labels.evaluateAll(items => items.every(item => item.scrollWidth <= item.clientWidth))).toBe(true)

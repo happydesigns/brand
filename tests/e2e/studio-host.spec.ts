@@ -679,7 +679,10 @@ test('legacy drafts remap the error palette and keep explicit role overrides', a
 
 test('Ember selection follows the new default with a level toolbar', async ({ page }) => {
   const key = 'id-studio:1:@happydesigns/brand:active'
-  await page.addInitScript(k => localStorage.setItem(k, 'catalog:brand:ember'), key)
+  await page.addInitScript((k) => {
+    // The preloaded Studio iframe shares storage and must not undo the migration.
+    if (window === window.top && localStorage.getItem(k) === null) localStorage.setItem(k, 'catalog:brand:ember')
+  }, key)
   await page.goto('/')
   await expect.poll(() => page.evaluate(k => localStorage.getItem(k), key)).toBe('catalog:host')
   const controls = page.locator('.showcase-toolbar > :is(button, .showcase-picker, a)')
@@ -690,7 +693,10 @@ test('Ember selection follows the new default with a level toolbar', async ({ pa
 
 test('Dune selection follows the host and keeps signature coral separate from UI primary', async ({ page }) => {
   const key = 'id-studio:1:@happydesigns/brand:active'
-  await page.addInitScript(k => localStorage.setItem(k, 'catalog:brand:dune'), key)
+  await page.addInitScript((k) => {
+    // The preloaded Studio iframe shares storage and must not undo the migration.
+    if (window === window.top && localStorage.getItem(k) === null) localStorage.setItem(k, 'catalog:brand:dune')
+  }, key)
   await page.goto('/docs/guide/colors')
   await expect.poll(() => page.evaluate(k => localStorage.getItem(k), key)).toBe('catalog:host')
   await expect(page.getByRole('figure').first()).toContainText(source.theme.cssVariables.light['--ui-bg-elevated'])
