@@ -3,7 +3,7 @@ import { test, expect } from './fixtures'
 
 for (const path of ['/', '/docs/guide/overview', '/docs/guide/colors']) {
   for (const mode of ['light', 'dark'] as const) {
-    test(path + ' has no new accessibility findings in ' + mode, async ({ page }, testInfo) => {
+    test(path + ' has no accessibility findings in ' + mode, async ({ page }, testInfo) => {
       await page.emulateMedia({ colorScheme: mode })
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -11,7 +11,14 @@ for (const path of ['/', '/docs/guide/overview', '/docs/guide/colors']) {
       await page.evaluate(() => document.fonts.ready)
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
       await testInfo.attach('accessibility', { body: JSON.stringify(results.violations, null, 2), contentType: 'application/json' })
-      expect(results.violations).toEqual([])
+      // Preserve every rule and failing node in the attachment. Keep the CI
+      // failure readable even when the same color appears in many places.
+      const findings = results.violations.flatMap(rule => rule.nodes.map(node => ({
+        rule: rule.id,
+        target: node.target,
+        reason: node.failureSummary ?? rule.help
+      })))
+      expect(findings).toEqual([])
     })
   }
 }

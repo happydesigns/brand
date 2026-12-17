@@ -142,6 +142,14 @@ Installation tabs use native Nuxt UI with SSR. ID 0.2 preserves the Vue hook reg
 
 The owned suite runs axe for WCAG 2 A/AA, 2.1 AA and 2.2 AA on the homepage, overview and colors in both themes and viewport projects. It also checks the local reveal keyboard behavior and responsive table reachability. This does not certify WCAG conformance; screen-reader, focus-order and broader interaction review remain manual.
 
+Unit tests check normal text at 4.5:1 on Page, Section, Elevated and Raised,
+plus the inverted text pair on solid neutral buttons. The semantic examples
+use neutral text and colored icons on Page. Their icon target is 3:1.
+A palette stop alone cannot tell us whether it will be used for small text,
+a graphic, or a background. Test each additional pairing where it is used.
+See [text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+
 The axe checks assert an empty list of violations. No upstream exceptions
 are needed with the current Docus patch. Check the full attached report when
 upgrading Docus and keep the mobile menu and page actions keyboard accessible.
