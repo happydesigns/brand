@@ -1,0 +1,92 @@
+import { readFileSync } from 'node:fs'
+import { test, expect } from './fixtures'
+
+test.describe('first paint without hydration', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('the hero ships the original vector geometry in the HTML', async ({ page }) => {
+    const requests: string[] = []
+    page.on('request', (req) => {
+      if (req.url().endsWith('/schwung.svg') || req.url().endsWith('/brand-sweep-mobile.svg')) requests.push(req.url())
+    })
+    await page.goto('/')
+    const mobile = page.viewportSize()!.width < 768
+    const hero = page.locator('.guide-hero > svg:visible')
+    await expect(hero).toHaveCount(1)
+    await expect(hero).toHaveAttribute('aria-hidden', 'true')
+    const file = mobile ? 'brand-sweep-mobile' : 'schwung'
+    const original = readFileSync('docs/public/' + file + '.svg', 'utf8')
+    const frameSource = original.match(/viewBox="([^"]+)"/)![1]!.split(' ')
+    if (!mobile) frameSource[3] = '620'
+    await expect(hero).toHaveAttribute('viewBox', frameSource.join(' '))
+    const paths = Array.from(original.matchAll(/<path d="([^"]+)"/g), match => match[1])
+    expect(await hero.locator('g > path').evaluateAll(nodes => nodes.map(node => node.getAttribute('d')))).toEqual(paths)
+    await expect(hero.locator('clipPath')).toHaveCount(mobile ? 0 : 1)
+    await expect(hero.locator('circle')).toHaveCount(1)
+    const frame = (await hero.boundingBox())!
+    if (mobile) expect(Math.abs(frame.height - frame.width * 527 / 811)).toBeLessThan(1)
+    expect(requests).toEqual([])
+  })
+  test('Brand principles renders its original artwork without an image request', async ({ page }) => {
+    const requests: string[] = []
+    page.on('request', (req) => {
+      if (req.url().endsWith('/schwung.svg')) requests.push(req.url())
+    })
+    await page.goto('/docs/guide/overview')
+    const artwork = page.locator('main .not-prose [aria-hidden=true] > svg[viewBox*="785.714"]')
+    await expect(artwork).toBeVisible()
+    const original = readFileSync('docs/public/schwung.svg', 'utf8')
+    await expect(artwork).toHaveAttribute('viewBox', original.match(/viewBox="([^"]+)"/)![1]!)
+    const paths = Array.from(original.matchAll(/<path d="([^"]+)"/g), match => match[1])
+    expect(await artwork.locator('g > path').evaluateAll(nodes => nodes.map(node => node.getAttribute('d')))).toEqual(paths)
+    await expect(artwork.locator('clipPath')).toHaveCount(0)
+    await expect(artwork.locator('circle')).toHaveCount(1)
+    expect(requests).toEqual([])
+  })
+})
+
+test('logo previews keep their dimensions with unavailable images', async ({ page }) => {
+  await page.route('**/logos/*.svg', route => route.abort())
+  await page.goto('/docs/guide/logos')
+  for (const name of ['Header', 'App icon', 'Footer', 'Print']) {
+    await page.getByRole('tab', { name, exact: true }).click()
+    const images = page.getByRole('tabpanel').locator('figure img')
+    await expect(images).toHaveCount(2)
+    for (const image of await images.all()) {
+      const shape = await image.evaluate((node) => {
+        const img = node as HTMLImageElement
+        return { w: img.width, h: img.height, width: Number(img.getAttribute('width')), height: Number(img.getAttribute('height')) }
+      })
+      expect(shape.w).toBeGreaterThan(0)
+      expect(Math.abs(shape.h - shape.w * shape.height / shape.width)).toBeLessThan(1.5)
+    }
+  }
+})
+
+test('the hero keeps its text grid and caps the illustration on wide screens', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Wide desktop breakpoints')
+  await page.goto('/')
+  const hero = page.locator('.guide-hero')
+  const art = hero.locator(':scope > svg:visible').first()
+  for (const width of [768, 772, 820, 1024, 1280, 1408, 1440, 1699, 1920, 2560, 3440]) {
+    await page.setViewportSize({ width, height: 1000 })
+    const frame = await hero.boundingBox()
+    const graphic = await art.boundingBox()
+    const title = await hero.locator('h1').boundingBox()
+    const chapters = await page.locator('#guide h2').first().boundingBox()
+    expect(frame!.width).toBe(width)
+    expect(graphic!.x).toBeCloseTo(width / 2)
+    expect(graphic!.width).toBeCloseTo(Math.min(width / 2, 704))
+    // The peach contour closes diagonally from y=631. Keep that edge offscreen.
+    const visibleBottom = await art.evaluate((svg) => {
+      const element = svg as SVGSVGElement
+      const matrix = element.getScreenCTM()!
+      return (element.getBoundingClientRect().bottom - matrix.f) / matrix.d
+    })
+    expect(visibleBottom).toBeLessThan(631)
+    expect(graphic!.y + graphic!.height).toBeCloseTo(frame!.y + frame!.height, 1)
+    expect(title!.x).toBeCloseTo(chapters!.x)
+    expect(title!.x + title!.width).toBeLessThanOrEqual(graphic!.x)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
+})
