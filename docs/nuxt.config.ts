@@ -105,7 +105,8 @@ export default defineNuxtConfig({
     }
   }, hooks: {
     'builder:watch': (_event, path) => {
-      if (path.replaceAll('\\', '/').endsWith('src/brand/brand.studio.json')) writeBrandLayer()
+      const file = path.replaceAll('\\', '/')
+      if (file.endsWith('src/brand/brand.studio.json') || /app\/assets\/logos\/[^/]+\.svg$/.test(file)) writeBrandLayer()
     }
   },
 

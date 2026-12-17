@@ -110,7 +110,7 @@ export const brandGuide = {
       name: 'Geist Mono',
       role: 'Technical mono',
       stack: '"Geist Mono", "SFMono-Regular", ui-monospace, monospace',
-      sample: 'tokens.colors.coral = #F28564',
+      sample: `tokens.colors.coral[400] = ${happydesignsBrand.colors.coral[400]}`,
       notes: 'Use for code, token names, version labels, and compact metadata.'
     }
   ],

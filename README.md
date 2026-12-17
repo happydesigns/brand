@@ -16,7 +16,7 @@ The runtime data flow is deliberately one-way:
 brand.studio.json → validation → native app config, asset metadata and CSS
 ```
 
-`app/app.config.ts`, `app/brand.generated.json`, and `app/assets/css/brand.generated.css` are generated from these sources using ID's native runtime generator. Run `pnpm generate:layer` after editing brand data or adapter mappings. Build, dev, and typecheck regenerate them automatically, and `pnpm test` rejects drift. See `ARCHITECTURE.md` for the ownership boundary between this package and `@happydesigns/id`.
+`app/app.config.ts`, `app/brand.generated.json`, and `app/assets/css/brand.generated.css` are generated from these sources using ID's native runtime generator. Development, builds, type checks and packing also generate the standalone logo files, icons and guide ZIP. Only changed files are written. Commit the generated changes with the source. Run `pnpm generate:layer` for a standalone refresh or `pnpm test` to check for drift. See `ARCHITECTURE.md` for the ownership boundary between this package and `@happydesigns/id`.
 
 ## Usage
 
@@ -61,10 +61,10 @@ The layer no longer registers CSS automatically. Existing consumers must add thi
 
 ## Color Roles
 
-- `coral` is the signature accent and logo dot. Canonical value: `#F28564`.
-- `graphite` is the premium text and filled-control color. Canonical value: `#242423`.
-- `warm-white` is the light ink on Graphite. Canonical value: `#FAF7F2`.
-- `peach` is atmosphere and logo-field color. Canonical value: `#FFE4D4`.
+- `coral` is the signature accent and logo dot.
+- `graphite` is the premium text and filled-control color.
+- `warm-white` is the light ink on Graphite.
+- `peach` is atmosphere and logo-field color.
 - `plum` is the secondary accent for supporting actions and labels.
 - `butter` is a soft warning color.
 - `azure` is the informational color.

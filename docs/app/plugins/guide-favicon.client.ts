@@ -15,10 +15,10 @@ export default defineNuxtPlugin(() => {
       return
     }
     const style = getComputedStyle(root)
-    const svg = symbol.replace(/var\(--hd-mark-(ink|tint|accent), (#[0-9A-F]+)\)/g, (_, role, fallback) => {
+    const svg = symbol.replace(/var\(--hd-mark-(ink|tint|accent)\)/g, (_, role) => {
       const color = style.getPropertyValue('--guide-' + role).trim()
-      return CSS.supports('color', color) && /^[#\w.,% /()+-]+$/.test(color) ? color : fallback
+      return CSS.supports('color', color) && /^[#\w.,% /()+-]+$/.test(color) ? color : ''
     })
-    icon.value = 'data:image/svg+xml,' + encodeURIComponent(svg)
+    icon.value = svg.includes('fill=""') ? '' : 'data:image/svg+xml,' + encodeURIComponent(svg)
   })
 })

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createBrandGuideAssets, createThemeCssVars } from '@happydesigns/id'
 import { cssVariablesAdapter } from '@happydesigns/id/adapters/css-variables'
+import { unzipSync } from 'fflate'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { happydesignsBrandGuide, brandGuide, happydesignsRuntimeAssets } from '../../src/brand/brand-guide'
 import {
@@ -11,7 +12,8 @@ import {
   happydesignsUiConfig
 } from '../../src/brand/brand-theme'
 import { happydesignsBrand } from '../../src/brand/brand'
-import { createBrandLayerFiles } from '../../scripts/brand-layer'
+import { createBrandLayerFiles, readBrandDocument } from '../../scripts/brand-layer'
+import { createLogoFiles } from '../../scripts/brand-logos'
 
 describe('neutral brand definition', () => {
   it('preserves the happydesigns palette, roles, typography, and runtime assets', () => {
@@ -48,6 +50,33 @@ describe('adapter outputs', () => {
     expect(generated['app/assets/css/brand.generated.css']).toContain(output.css)
     expect(output.variables['--color-sand-100']).toBe(happydesignsBrand.colors.sand[100])
     expect(output.variables['--color-sand-150']).toBeUndefined()
+  })
+
+  it('keeps standalone logos, icons and the download in sync with the brand', () => {
+    const files = createLogoFiles(readBrandDocument())
+    for (const [path, content] of Object.entries(files)) {
+      const current = readFileSync(path)
+      const actual = path.endsWith('.svg') ? Buffer.from(current.toString().replace(/\r\n/g, '\n')) : current
+      expect(actual.equals(content), `Run pnpm generate:layer to refresh ${path}`).toBe(true)
+    }
+  })
+
+  it('propagates a new signature color to all downloads without page CSS', () => {
+    const document = readBrandDocument()
+    const original = createLogoFiles(document)
+    document.brand.colors.coral = { ...happydesignsBrand.colors.coral, 400: '#123456' }
+    const files = createLogoFiles(document)
+    const archive = unzipSync(files['docs/public/happydesigns-logos.zip']!)
+    for (const [path, content] of Object.entries(files)) {
+      if (!path.endsWith('.svg')) continue
+      const svg = Buffer.from(content).toString()
+      expect(svg).toContain('#123456')
+      expect(svg).not.toContain('var(')
+      if (path.startsWith('public/logos/')) expect(Buffer.from(archive[path.slice('public/logos/'.length)]!).equals(content)).toBe(true)
+    }
+    const icon = Buffer.from(archive['app-icon.png']!)
+    expect(icon.equals(files['public/app-icon.png']!)).toBe(true)
+    expect(icon.equals(original['public/app-icon.png']!)).toBe(false)
   })
 
   it('renders the semantic theme variables for SSR without duplicating them in main CSS', () => {
