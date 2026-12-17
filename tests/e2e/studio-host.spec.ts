@@ -700,7 +700,7 @@ test('Dune selection follows the host and keeps signature coral separate from UI
   await page.goto('/docs/guide/colors')
   await expect.poll(() => page.evaluate(k => localStorage.getItem(k), key)).toBe('catalog:host')
   await expect(page.getByRole('figure').first()).toContainText(source.theme.cssVariables.light['--ui-bg-elevated'])
-  await expect(page.getByText('500 · #CA5631')).toBeVisible()
+  await expect(page.getByText(`500 · ${source.brand.colors.coral[500]}`)).toBeVisible()
   await page.goto('/')
   const signature = rgb(source.brand.colors.coral[400])
   for (const colorScheme of ['light', 'dark'] as const) {
