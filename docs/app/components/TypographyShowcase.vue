@@ -34,7 +34,7 @@ const monoExamples = [
   <div class="not-prose @container/typography my-10 overflow-hidden rounded-sm border border-default bg-accented">
     <section class="grid gap-px @min-[44rem]/typography:grid-cols-[minmax(0,1.35fr)_minmax(15rem,.8fr)]">
       <div class="min-w-0 bg-surface p-6 sm:p-8">
-        <p class="font-mono text-xs uppercase tracking-[0.14em] text-coral-500">
+        <p class="font-mono text-xs uppercase tracking-[0.14em] text-primary">
           Primary sans
         </p>
         <h2 class="mt-5 text-5xl font-semibold leading-none tracking-normal text-highlighted @min-[38rem]/typography:text-6xl @min-[54rem]/typography:text-7xl">
@@ -131,7 +131,7 @@ const monoExamples = [
             Signature accent for focus, activation, and precise brand punctuation.
           </p>
           <p class="mt-4 font-mono text-xs text-label">
-            #F28564 · coral-500
+            #F28564 · coral-400
           </p>
         </div>
       </div>

@@ -19,133 +19,103 @@ type ParseMarkdownOptions = NonNullable<Parameters<typeof parseMarkdown>[1]>
 type ParseHighlightOptions = Exclude<NonNullable<ParseMarkdownOptions['highlight']>, false>
 type ParseHighlighter = NonNullable<ParseHighlightOptions['highlighter']>
 
-const installMarkdown = computed(() => `\`\`\`bash [Terminal]
-${resolvedSnippets.value.installCommand}
-\`\`\``)
-
-const configMarkdown = computed(() => `\`\`\`ts [nuxt.config.ts]
-${resolvedSnippets.value.nuxtConfig.replace('extends:', 'css: [\'~/assets/css/main.css\'],\n  extends:')}
-\`\`\``)
-
-const stylesMarkdown = computed(() => `\`\`\`css [app/assets/css/main.css]
-@import "tailwindcss";
+const snippets = computed(() => {
+  const { installCommand, nuxtConfig, packageName } = resolvedSnippets.value
+  return [
+    {
+      title: 'Install the package',
+      label: 'Terminal',
+      language: 'bash',
+      code: installCommand
+    },
+    {
+      title: 'Add the layer to your Nuxt config',
+      label: 'nuxt.config.ts',
+      language: 'ts',
+      code: nuxtConfig.replace('extends:', 'css: [\'~/assets/css/main.css\'],\n  extends:')
+    },
+    {
+      title: 'Import the brand styles after Nuxt UI',
+      label: 'app/assets/css/main.css',
+      language: 'css',
+      code: `@import "tailwindcss";
 @import "@nuxt/ui";
-@import "${resolvedSnippets.value.packageName}/styles.css";
-\`\`\``)
-
-const cacheKey = computed(() => [
-  'brand-layer-install-steps',
-  props.layout ?? 'steps',
-  resolvedSnippets.value.packageName,
-  resolvedSnippets.value.layer,
-  resolvedSnippets.value.packageManager
-].join(':'))
-
-const theme = {
-  light: 'github-light',
-  default: 'github-dark',
-  dark: 'github-dark'
-}
-
-const { data: parsedSteps } = await useAsyncData(
-  cacheKey,
-  async () => {
-    if (import.meta.client) {
-      return null
+@import "${packageName}/styles.css";`
     }
+  ].map(({ title, label, language, code }) => {
+    // The group owns the tab label. Standalone steps keep the filename in ProsePre.
+    const filename = props.layout === 'tabs' ? '' : ` [${label}]`
+    return { title, label, markdown: ['```' + language + filename, code, '```'].join('\n') }
+  })
+})
 
-    const [{ parseMarkdown }, highlighter] = await Promise.all([
-      import('#imports').then(module => ({ parseMarkdown: module.parseMarkdown })),
-      import('#mdc-highlighter').then(module => module.default as ParseHighlighter)
-    ])
-
-    const options = {
-      toc: false,
-      contentHeading: false,
-      highlight: {
-        theme,
-        highlighter
-      }
-    } satisfies ParseMarkdownOptions
-
-    const [install, config, styles] = await Promise.all([
-      parseMarkdown(installMarkdown.value, options),
-      parseMarkdown(configMarkdown.value, options),
-      parseMarkdown(stylesMarkdown.value, options)
-    ])
-
-    return { install, config, styles }
+const parserOptions = {
+  highlight: {
+    theme: {
+      light: 'material-theme-lighter',
+      default: 'material-theme',
+      dark: 'material-theme-palenight'
+    },
+    highlighter: import.meta.server
+      ? (await import('#mdc-highlighter')).default as ParseHighlighter
+      : undefined
   }
-)
+} satisfies ParseMarkdownOptions
+
+// Chromium may leave a partly visible tab clipped when moving with the arrow keys.
+function revealTab(event: FocusEvent) {
+  const tab = event.target
+  if (tab instanceof HTMLElement && tab.matches('[role="tab"]')) {
+    tab.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }
+}
 </script>
 
 <template>
-  <UTabs
+  <!-- A single wrapper owns each Reka panel ID. ProsePre forwards attributes to both its root and pre. -->
+  <ProseCodeGroup
     v-if="layout === 'tabs'"
-    default-value="install"
-    :items="[
-      { label: 'Terminal', value: 'install' },
-      { label: 'nuxt.config.ts', value: 'config' },
-      { label: 'app/assets/css/main.css', value: 'styles' }
-    ]"
-    class="[&_pre]:my-0"
+    class="@container my-0"
+    :ui="{
+      list: '@max-lg:me-12',
+      trigger: '@max-[16rem]:px-1 @max-[16rem]:text-xs',
+      triggerIcon: '@max-[16rem]:hidden'
+    }"
+    @focusin="revealTab"
   >
-    <template #content="{ item }">
-      <div>
-        <MDCRenderer
-          v-if="parsedSteps?.[item.value as 'install' | 'config' | 'styles']?.body"
-          :body="parsedSteps[item.value as 'install' | 'config' | 'styles']!.body"
-          :data="parsedSteps[item.value as 'install' | 'config' | 'styles']!.data"
-          :tag="false"
-        />
-      </div>
-    </template>
-  </UTabs>
-  <ol
+    <div
+      v-for="snippet in snippets"
+      :key="snippet.label"
+      :label="snippet.label"
+      class="[&>.group]:my-0 [&>.group]:static [&_pre]:rounded-t-none @max-[14rem]:[&_pre]:px-2"
+    >
+      <MDC
+        :value="snippet.markdown"
+        :parser-options="parserOptions"
+        :tag="false"
+      />
+    </div>
+  </ProseCodeGroup>
+  <ProseSteps
     v-else
-    class="grid gap-6 [&_.group>div:first-child]:!bg-default [&_.group>pre]:!bg-elevated"
+    level="2"
+    class="min-w-0"
   >
-    <li>
-      <p class="mb-3 text-sm font-semibold text-highlighted">
-        Install the package
-      </p>
-      <div class="[&>.group]:my-0 [&_pre]:py-2.5">
-        <MDCRenderer
-          v-if="parsedSteps?.install?.body"
-          :body="parsedSteps.install.body"
-          :data="parsedSteps.install.data"
-          :tag="false"
-        />
-      </div>
-    </li>
-    <li>
-      <p class="mb-3 text-sm font-semibold text-highlighted">
-        Add the layer to your Nuxt config
-      </p>
-      <div class="[&>.group]:my-0 [&_pre]:py-2.5">
-        <MDCRenderer
-          v-if="parsedSteps?.config?.body"
-          :body="parsedSteps.config.body"
-          :data="parsedSteps.config.data"
-          :tag="false"
-        />
-      </div>
-    </li>
-    <li>
-      <p class="mb-3 text-sm font-semibold text-highlighted">
-        Import the brand styles after Nuxt UI
-      </p>
-      <div class="[&>.group]:my-0 [&_pre]:py-2.5">
-        <MDCRenderer
-          v-if="parsedSteps?.styles?.body"
-          :body="parsedSteps.styles.body"
-          :data="parsedSteps.styles.data"
-          :tag="false"
-        />
-      </div>
-      <p class="mt-3 text-sm text-muted">
-        Docus already owns the framework CSS entry. Import only <code>{{ resolvedSnippets.packageName }}/styles.css</code> in <code>app/app.css</code> there.
-      </p>
-    </li>
-  </ol>
+    <template
+      v-for="snippet in snippets"
+      :key="snippet.label"
+    >
+      <h2 class="mt-8 mb-4 text-xl font-semibold text-highlighted">
+        {{ snippet.title }}
+      </h2>
+      <MDC
+        :value="snippet.markdown"
+        :parser-options="parserOptions"
+        :tag="false"
+      />
+    </template>
+    <p class="mt-4 text-sm leading-6 text-muted">
+      Using Docus? It already imports the framework CSS. Add only <code class="break-words">{{ resolvedSnippets.packageName }}/styles.css</code> in <code>app/app.css</code>.
+    </p>
+  </ProseSteps>
 </template>
