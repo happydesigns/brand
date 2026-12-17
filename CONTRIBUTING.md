@@ -142,13 +142,9 @@ Installation tabs use native Nuxt UI with SSR. ID 0.2 preserves the Vue hook reg
 
 The owned suite runs axe for WCAG 2 A/AA, 2.1 AA and 2.2 AA on the homepage, overview and colors in both themes and viewport projects. It also checks the local reveal keyboard behavior and responsive table reachability. This does not certify WCAG conformance; screen-reader, focus-order and broader interaction review remain manual.
 
-Docus 5.12.3 has three inspected upstream findings. `tests/e2e/accessibility.spec.ts` permits only their specific nodes/rules, capped at one each per page, and reports them as annotations alongside the full axe result:
-
-- `IconMenuToggle`: mobile header button lacks an accessible name (`button-name`).
-- `DocsPageHeaderLinks`: copy dropdown trigger lacks an accessible name (`button-name`).
-- Docs page repository actions: focusable links inside `USeparator` (`nested-interactive`).
-
-No contrast, form-label or ARIA-reference rules are suppressed. Recheck these exceptions on each Docus upgrade; remove each once fixed. Do not broaden a selector or raise a cap without reviewing the actual new finding. Fixing these shared components belongs upstream; copying Docus pages into this brand just to silence the audit would create a second maintenance problem.
+The axe checks assert an empty list of violations. No upstream exceptions
+are needed with the current Docus patch. Check the full attached report when
+upgrading Docus and keep the mobile menu and page actions keyboard accessible.
 
 ## Commits
 

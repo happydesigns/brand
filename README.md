@@ -20,31 +20,12 @@ brand.studio.json → validation → native app config, asset metadata and CSS
 
 ## Usage
 
-The Studio host opts into the Course and Booking packages' `/preview` layers.
-The catalog uses stable capability names and keys (`course`, `booking`).
-Course embeds its real `/courses` application. Each capability owns its
-renderer, page navigation and isolated fixtures. ID owns the editor and preview
-protocol, without depending on the capability packages.
+The guide includes the built-in Landing template and registers Docs via
+`docs/app/app.config.ts`. Course and Booking require their own preview layers
+and are covered separately in the compatibility suite.
 
-Studio's product link returns to the Brand homepage; its Docs link opens the
-brand guide. Template cards show the real applications with the current draft
-and color mode, loading only while the template picker is open.
-
-For local development, keep `course` and `booking` as sibling checkouts and
-build Booking with `pnpm --dir ../booking build` before installing this host.
-
-Course uses Comark 0.6 while Docus's assistant still uses Comark 0.4. The
-versioned `@comark/nuxt` patch resolves its component and helper imports from
-the module's own package, so both runtimes can coexist. It adds no global
-alias or version override. Remove the patch once the upstream module resolves
-these imports itself; the Course workspace and Docus browser tests cover this
-integration.
-
-The host also aligns Unhead and its Vue adapter at 3.4.0: Nuxt and Nuxt UI
-otherwise resolve different versions, which Nitro can incompletely trace into
-the production server. The production browser checks cover server startup.
-Run `pnpm test:e2e:production` after `pnpm build` to check the built server,
-including the configured Docs, Course and Booking hosts on desktop and mobile.
+Run `pnpm test:e2e:production` after `pnpm build` to check the built server
+and both configured templates on desktop and mobile.
 `pnpm verify` includes these checks and the isolated package consumer.
 See CONTRIBUTING.md for the test strategy and separate upstream compatibility suite.
 
@@ -162,7 +143,7 @@ The owned browser suite checks the production guide on desktop and mobile: insta
 
 Open `/studio?browse=true` for Components and Templates. Customize opens Brand, Palette, Typography and Appearance. Compare the draft with the applied brand, then use Changes to review it. In local development, Apply updates the connected `src/brand/brand.studio.json` after a revision check and regenerates the derived files. On the public site, download the source and run `pnpm generate:layer` after applying it in your checkout. New client brands start from New brand in the project menu.
 
-The short guide keeps palette meaning, typography, logos and voice. Nuxt UI owns the component API documentation. Legacy component-family URLs redirect to the shared preview. `/use` explains installation and the source workflow.
+The short guide keeps palette meaning, typography, logos and voice. Nuxt UI owns the component API documentation. Legacy component-family URLs redirect to the shared preview. The [Installation chapter](docs/content/docs/01.guide/09.installation.md) at `/docs/guide/installation` explains how to add the layer to a Nuxt UI project.
 
 ## Capability template previews
 
