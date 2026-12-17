@@ -104,6 +104,39 @@ test('the guide keeps the selected template, syncs embedded mode and reuses the 
   expect(loads).toHaveLength(1)
 })
 
+test('a cold studio keeps the original gallery in place until the editor is ready', async ({ page }) => {
+  let resume!: () => void
+  const paused = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  await page.route('**/studio?embed=true*', async (route) => {
+    await paused
+    await route.continue()
+  })
+  await page.setViewportSize({ width: 500, height: 844 })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  const launch = page.locator('#action').getByRole('link', { name: 'Open Brand Studio' })
+  await launch.scrollIntoViewIfNeeded()
+  const gallery = page.locator('#action [data-showcase-components]')
+  const dialog = page.getByRole('dialog', { name: 'Brand Studio' })
+  try {
+    await expect(gallery).toBeVisible()
+    const before = await gallery.boundingBox()
+    await launch.click()
+    await expect(page.getByRole('button', { name: 'Cancel', exact: true }).last()).toBeVisible()
+    await expect(dialog).toBeHidden()
+    expect(await gallery.boundingBox()).toEqual(before)
+  } finally {
+    resume()
+  }
+  await expect(dialog).toBeVisible()
+  const studio = dialog.frameLocator('iframe')
+  const tabs = await studio.locator('.template-switcher').boundingBox()
+  const canvas = await studio.locator('.studio-canvas').boundingBox()
+  expect(tabs!.x).toBe(canvas!.x)
+  expect(tabs!.width).toBe(canvas!.width)
+})
+
 test('fullscreen components use the existing workspace without another app boot', async ({ page }) => {
   const requests: string[] = []
   page.on('request', (request) => {
@@ -114,7 +147,7 @@ test('fullscreen components use the existing workspace without another app boot'
   await launch.click()
   const studio = page.getByRole('dialog', { name: 'Brand Studio' }).frameLocator('iframe')
   const field = studio.locator('[data-studio-gallery] input[type=email]').first()
-  await expect(page.locator('#guide-opening [data-example]')).toHaveCount(0)
+  await expect(page.locator('#action [data-showcase-components]')).toHaveCount(1)
   await field.fill('draft@example.test')
   await studio.getByRole('button', { name: 'Close Brand Studio' }).click()
   await launch.click()

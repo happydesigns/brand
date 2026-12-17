@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
 }
 .guide-workspace :deep(.studio-scenes > [aria-label="Brand selection"]) {
   margin-inline-start: var(--studio-logo-space);
-  width: min(11rem, calc(100% - var(--studio-logo-space)));
+  width: calc(100% - var(--studio-logo-space));
 }
 .guide-workspace :deep(.studio-project-name)::before {
   content: "";
@@ -161,8 +161,15 @@ onBeforeUnmount(() => {
   display: inline-block;
 }
 @media (width >= 64rem) {
-  .guide-workspace {
-    --studio-logo-space: 160px;
+  .guide-workspace :deep(.studio-scenes > [aria-label="Brand selection"]) {
+    grid-area: 1 / 3;
+    justify-self: end;
+    width: fit-content;
+    max-width: calc(100% - 7.5rem);
+    margin-inline: 0 7.5rem;
+  }
+  .guide-workspace :deep(.studio-scenes .template-switcher) {
+    grid-area: 1 / 2;
   }
 }
 @media (width < 50rem) {
@@ -176,7 +183,6 @@ onBeforeUnmount(() => {
   }
   .guide-workspace :deep(.studio-scenes .template-switcher) {
     grid-area: 2 / 1 / 3 / -1;
-    max-width: 28rem;
     justify-self: center;
   }
   .guide-workspace > button,
@@ -191,9 +197,6 @@ onBeforeUnmount(() => {
   }
   .guide-workspace > button {
     inset-inline-end: var(--studio-gutter);
-  }
-  .guide-workspace :deep(.studio-scenes > [aria-label="Brand selection"]) {
-    width: calc(100% - var(--studio-logo-space));
   }
   .guide-workspace :deep(.studio-scenes .studio-scene-trigger) {
     gap: 4px;

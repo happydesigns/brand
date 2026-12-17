@@ -13,30 +13,22 @@ const warm = useState('guide-studio-warm', () => false)
 const templates = studioTemplates(idStudio.templates)
 const selected = computed(() => templates.find(template => template.id === scene.value))
 const toolbar = ref<HTMLElement>()
-const opening = useState('guide-open-gallery', () => false)
-const gallery = ref<HTMLElement>()
-const reserve = ref(0)
-watch(opening, (value) => {
-  if (value) reserve.value = gallery.value?.offsetHeight ?? 0
-}, { flush: 'sync' })
-
 onMounted(() => {
-  // Prepare one real workspace on idle near the gallery. The stacked
+  // Prepare one real workspace as the gallery approaches. The stacked
   // chapter cards put it much further below the fold on a phone.
   if (!toolbar.value || warm.value || !('IntersectionObserver' in window)) return
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean, effectiveType?: string } }).connection
   if (connection?.saveData || connection?.effectiveType?.includes('2g')) return
   let near = false
-  let idle = false
   function prepare() {
-    if (!idle || !near || document.hidden) return
+    if (!near || document.hidden) return
     warm.value = true
     stop()
   }
   const observer = new IntersectionObserver(([entry]) => {
     near = !!entry?.isIntersecting
     prepare()
-  }, { rootMargin: '0px 0px 1280px' })
+  }, { rootMargin: '0px 0px 2000px' })
   function stop() {
     observer.disconnect()
     document.removeEventListener('visibilitychange', prepare)
@@ -44,10 +36,6 @@ onMounted(() => {
   }
   observer.observe(toolbar.value)
   document.addEventListener('visibilitychange', prepare)
-  onNuxtReady(() => {
-    idle = true
-    prepare()
-  })
   onBeforeUnmount(stop)
 })
 </script>
@@ -92,23 +80,15 @@ onMounted(() => {
           <span class="max-lg:hidden">Open Brand Studio</span>
         </UButton>
       </div>
-      <div :style="opening ? { height: reserve + 'px' } : undefined">
-        <Teleport
-          to="#guide-opening"
-          :disabled="!opening"
-        >
-          <div
-            v-show="!selected"
-            ref="gallery"
-            class="rounded-xl border border-(--guide-workbench-border) p-4 sm:p-6"
-            data-showcase-components
-          >
-            <IdStudioComponents
-              state="default"
-              embedded
-            />
-          </div>
-        </Teleport>
+      <div
+        v-show="!selected"
+        class="rounded-xl border border-(--guide-workbench-border) p-4 sm:p-6"
+        data-showcase-components
+      >
+        <IdStudioComponents
+          state="default"
+          embedded
+        />
       </div>
       <IdStudioTemplatePreview
         v-if="selected"

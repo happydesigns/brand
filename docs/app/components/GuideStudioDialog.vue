@@ -16,7 +16,7 @@ const frame = ref<HTMLIFrameElement>()
 const src = ref('')
 const mounted = ref(false)
 const failed = ref(false)
-const opening = useState('guide-open-gallery', () => false)
+const delayed = ref(false)
 const { current, choose, request, refresh, original, controls, setControls } = useGuideThemeSync()
 
 function closeControls() {
@@ -26,26 +26,22 @@ function closeControls() {
   if (bounds && bounds.bottom > 0 && bounds.top < window.innerHeight) picker?.focus({ preventScroll: true })
 }
 
-let painted = false
-let pendingPaint = 0
+let feedback: ReturnType<typeof setTimeout>
 let handoff: ReturnType<typeof setTimeout>
 
-function finishOpening() {
+function clearPending() {
+  clearTimeout(feedback)
   clearTimeout(handoff)
-  opening.value = false
+  delayed.value = false
 }
 
-function checkPaint() {
-  const draft = frame.value?.contentDocument?.querySelector<HTMLIFrameElement>('iframe[title="Draft brand preview"]')
-  const tile = frame.value?.contentDocument?.querySelector('[data-studio-gallery] [data-example]')
-    ?? draft?.contentDocument?.querySelector('[data-example]')
-  if (scene.value !== 'components' || tile?.getBoundingClientRect().height || !active.value || !opening.value) {
-    painted = true
-    if (opening.value) pendingPaint = requestAnimationFrame(finishOpening)
-    return
-  }
-  pendingPaint = requestAnimationFrame(checkPaint)
+function waitForStudio() {
+  clearPending()
+  feedback = setTimeout(() => {
+    delayed.value = true
+  }, 500)
 }
+
 const attempt = ref(0)
 let timer: ReturnType<typeof setTimeout>
 let trigger: HTMLElement | null
@@ -53,8 +49,7 @@ let scroll = 0
 
 function start() {
   clearTimeout(timer)
-  cancelAnimationFrame(pendingPaint)
-  painted = false
+  if (active.value) waitForStudio()
   failed.value = false
   mounted.value = false
   src.value = '/studio?' + new URLSearchParams({
@@ -72,7 +67,7 @@ function fail() {
     toast.add({ title: 'Could not load the randomizer. Try again.', color: 'warning' })
   }
   failed.value = true
-  finishOpening()
+  clearPending()
   shell.value?.close()
 }
 
@@ -89,20 +84,24 @@ function close() {
   else void router.replace({ query: { ...route.query, studio: undefined } })
 }
 
-function show() {
-  if (!active.value) return
-  if (opening.value || mounted.value) {
-    if (!shell.value?.open) shell.value?.showModal()
-    if (mounted.value) frame.value?.focus({ preventScroll: true })
+function show(force = false) {
+  if (!active.value || !mounted.value || shell.value?.open) return
+  // Leave the guide untouched until the real workspace can take over.
+  // Templates own their loading UI. Never block their controls on a nested frame.
+  const doc = frame.value?.contentDocument
+  if (!force && scene.value === 'components' && !doc?.querySelector('[data-studio-gallery] [data-example], iframe[title="Draft brand preview"]')) {
+    clearTimeout(handoff)
+    handoff = setTimeout(() => show(true), 1500)
+    return
   }
+  clearPending()
+  shell.value?.showModal()
+  frame.value?.focus({ preventScroll: true })
 }
 
 function receive(event: MessageEvent) {
   if (event.origin !== location.origin || event.source !== frame.value?.contentWindow) return
-  if (event.data?.type === 'id-studio-embed-ready') {
-    cancelAnimationFrame(pendingPaint)
-    pendingPaint = requestAnimationFrame(checkPaint)
-  }
+  if (event.data?.type === 'id-studio-embed-ready') show()
   if (event.data?.type === 'guide-mounted') {
     // The user may have picked a template while the iframe was booting.
     const initial = new URLSearchParams(src.value.split('?')[1])
@@ -114,8 +113,6 @@ function receive(event: MessageEvent) {
     if (pendingTheme) selectTheme(pendingTheme)
     if (rolling.value) roll()
     failed.value = false
-    // Leave the native preview retry accessible if its document fails.
-    if (opening.value) handoff = setTimeout(finishOpening, 4500)
     show()
   }
   if (event.data?.type === 'guide-mode' && active.value) {
@@ -171,7 +168,7 @@ function shortcut(key: string) {
 useGuideShortcuts(frame, mounted, shortcut)
 
 function cancelPending(event: KeyboardEvent) {
-  if (!shell.value?.open && event.key === 'Escape' && active.value && !mounted.value && !event.defaultPrevented) close()
+  if (!shell.value?.open && event.key === 'Escape' && active.value && !event.defaultPrevented) close()
 }
 
 onMounted(() => {
@@ -182,7 +179,6 @@ onMounted(() => {
     if (value && !src.value) start()
   }, { immediate: true })
   watch(scene, (value) => {
-    painted = false
     update(value)
   })
   watch(mode, () => {
@@ -193,11 +189,10 @@ onMounted(() => {
       trigger = document.activeElement as HTMLElement | null
       scroll = window.scrollY
       if (!src.value || failed.value) start()
-      // Keep the existing gallery in view while the isolated draft starts.
-      opening.value = !painted && scene.value === 'components' && !!document.querySelector('#action [data-showcase-components]')
+      else waitForStudio()
       show()
     } else {
-      finishOpening()
+      clearPending()
       shell.value?.close()
       if (previous && mounted.value) refresh()
       trigger?.focus({ preventScroll: true })
@@ -208,8 +203,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearTimeout(timer)
-  cancelAnimationFrame(pendingPaint)
-  finishOpening()
+  clearPending()
   window.removeEventListener('message', receive)
   window.removeEventListener('keydown', cancelPending)
   shell.value?.close()
@@ -238,34 +232,6 @@ onBeforeUnmount(() => {
       @load="checkDocument"
       @error="fail"
     />
-    <div
-      v-show="opening"
-      class="guide-showcase absolute inset-0 overflow-hidden bg-default px-2 sm:px-3"
-    >
-      <div class="flex h-16 items-center justify-between gap-3">
-        <span
-          role="status"
-          class="flex items-center gap-2 text-sm text-muted"
-        >
-          <UIcon
-            name="i-lucide-loader-circle"
-            class="size-4 motion-safe:animate-spin"
-          />
-          Opening Brand Studio…
-        </span>
-        <UButton
-          aria-label="Cancel"
-          color="neutral"
-          variant="ghost"
-          icon="i-lucide-minimize"
-          @click="close"
-        />
-      </div>
-      <div
-        id="guide-opening"
-        inert
-      />
-    </div>
   </dialog>
   <div
     v-if="controls === 'open' && !active"
@@ -297,7 +263,7 @@ onBeforeUnmount(() => {
     />
   </div>
   <div
-    v-if="active && !mounted && !opening"
+    v-if="active && (failed || delayed)"
     class="fixed inset-x-0 bottom-6 z-50 mx-auto flex w-fit max-w-[95vw] items-center gap-2 rounded-lg border border-default bg-default p-2 text-sm text-highlighted shadow-md"
     role="status"
   >
