@@ -30,7 +30,7 @@ const archive = readdirSync(root).find(name => name.endsWith('.tgz'))
 assert.ok(archive)
 file('package.json', JSON.stringify({
   name: 'brand-consumer-check', private: true, type: 'module',
-  dependencies: { '@happydesigns/brand': `file:./${archive}`, 'nuxt': '4.5.2', '@nuxt/ui': '4.11.1', 'tailwindcss': '4.3.3' }
+  dependencies: { '@happydesigns/brand': `file:./${archive}`, 'nuxt': '4.7.1', '@nuxt/ui': '4.13.2', 'tailwindcss': '4.3.5' }
 }, null, 2))
 file('nuxt.config.ts', `export default defineNuxtConfig({
   extends: ['@happydesigns/brand'], css: ['~/assets/css/main.css'],

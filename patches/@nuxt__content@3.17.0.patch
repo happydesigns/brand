@@ -1,8 +1,8 @@
 diff --git a/dist/runtime/internal/database.server.js b/dist/runtime/internal/database.server.js
-index ca2f326b2434d102e9c52118d6b2452d192baa9d..bb873dabb969c5450cb4808313279c85d20644aa 100644
+index bc2bf9d..85a1675 100644
 --- a/dist/runtime/internal/database.server.js
 +++ b/dist/runtime/internal/database.server.js
-@@ -63,12 +63,14 @@ async function _checkAndImportDatabaseIntegrity(event, collection, integrityVers
+@@ -85,12 +85,14 @@ async function _checkAndImportDatabaseIntegrity(event, collection, integrityVers
        await waitUntilDatabaseIsReady(db2, collection);
        return true;
      }
@@ -18,17 +18,17 @@ index ca2f326b2434d102e9c52118d6b2452d192baa9d..bb873dabb969c5450cb4808313279c85
    const dumpLinesHash = dump.map((row) => row.split(" -- ").pop());
    let hashesInDb = /* @__PURE__ */ new Set();
    if (unchangedStructure) {
-@@ -125,10 +127,20 @@ async function waitUntilDatabaseIsReady(db2, collection) {
+@@ -147,10 +149,20 @@ async function waitUntilDatabaseIsReady(db2, collection) {
    });
  }
  async function loadDatabaseDump(event, collection) {
--  return await fetchDatabase(event, collection).catch((e) => {
+-  return await fetchDatabase(event, collection, serverFetchContent).catch((e) => {
 -    console.error("Failed to fetch compressed dump", e);
 -    return "";
 -  });
 +  const attempts = 10;
 +  for (let attempt = 0; attempt < attempts; attempt++) {
-+    const dump = await fetchDatabase(event, collection).catch((e) => {
++    const dump = await fetchDatabase(event, collection, serverFetchContent).catch((e) => {
 +      console.error("Failed to fetch compressed dump", e);
 +      return "";
 +    });
@@ -41,5 +41,5 @@ index ca2f326b2434d102e9c52118d6b2452d192baa9d..bb873dabb969c5450cb4808313279c85
 +  }
 +  throw new Error(`Unable to load compressed content dump for collection "${collection}"`);
  }
- function refineDatabaseConfig(config) {
-   if (config.type === "d1") {
+ function decodePathname(pathname) {
+   return pathname.replace(/%(?:[0-7][\da-f]|[cd][\da-f]%[89ab][\da-f]|e[\da-f](?:%[89ab][\da-f]){2}|f[0-4](?:%[89ab][\da-f]){3})/gi, decode);
