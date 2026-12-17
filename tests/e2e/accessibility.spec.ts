@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { test, expect } from './fixtures'
+import { test, expect, rgb } from './fixtures'
+import source from '../../src/brand/brand.studio.json' with { type: 'json' }
 
 for (const path of ['/', '/docs/guide/overview', '/docs/guide/colors']) {
   for (const mode of ['light', 'dark'] as const) {
@@ -44,7 +45,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(input).toBeFocused()
     await expect(input).toHaveCSS('outline-style', 'solid')
     await expect(input).toHaveCSS('outline-width', '3px')
-    const ring = colorScheme === 'light' ? 'rgb(202, 86, 49)' : 'rgb(242, 133, 100)'
+    const ring = colorScheme === 'light' ? rgb(source.brand.colors.coral[500]) : rgb(source.brand.colors.coral[400])
     await expect.poll(() => input.evaluate(el => getComputedStyle(el).boxShadow)).toContain(ring)
   })
 }

@@ -1,4 +1,5 @@
-import { test, expect } from './fixtures'
+import { test, expect, rgb } from './fixtures'
+import source from '../../src/brand/brand.studio.json' with { type: 'json' }
 
 test('navigation links, local gallery and search use the shared controls', async ({ page }) => {
   await page.goto('/')
@@ -291,7 +292,7 @@ test('the header uses one text-only navigation list on every screen', async ({ p
 test('the raw pages include the content behind the guide examples', async ({ request }) => {
   for (const [slug, text] of Object.entries({
     'overview': 'Structure before decoration.',
-    'colors': '#F28564',
+    'colors': source.brand.colors.coral[400],
     'typography': 'Card heading',
     'logos': '/happydesigns-logos.zip',
     'voice': 'Choose a file under 5 MB',
@@ -367,8 +368,8 @@ test('guide chapters keep their destinations and native controls', async ({ page
   await sidebar.getByRole('link', { name: 'Design tokens', exact: true }).click()
   await expect(page).toHaveURL(/\/docs\/guide\/design-tokens$/)
   const form = page.getByRole('link', { name: 'Try the form', exact: true })
-  await expect(form).toHaveCSS('background-color', 'rgb(36, 36, 35)')
-  await expect(page.getByRole('link', { name: 'Install the layer', exact: true })).toHaveCSS('background-color', 'rgb(202, 86, 49)')
+  await expect(form).toHaveCSS('background-color', rgb(source.brand.colors.graphite))
+  await expect(page.getByRole('link', { name: 'Install the layer', exact: true })).toHaveCSS('background-color', rgb(source.brand.colors.coral[500]))
   await form.click()
   await page.getByText('Show theme overrides', { exact: true }).first().click()
   await expect(page.getByLabel('Configured styles')).toContainText('happydesigns')
@@ -398,7 +399,7 @@ test('the closing section links to installation and principles in keyboard order
     await expect(links).toHaveText(['Read the guide', 'Install the Nuxt layer'])
     await expect(links.first()).toHaveAttribute('href', '/docs/guide/overview')
     await expect(links.last()).toHaveAttribute('href', '/docs/guide/installation')
-    await expect(links.first()).toHaveCSS('background-color', 'rgb(36, 36, 35)')
+    await expect(links.first()).toHaveCSS('background-color', rgb(source.brand.colors.graphite))
     await expect(links.last()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   }
   const install = section.getByRole('link', { name: 'Install the Nuxt layer' })

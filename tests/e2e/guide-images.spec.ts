@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { test, expect } from './fixtures'
+import { test, expect, rgb } from './fixtures'
+import source from '../../src/brand/brand.studio.json' with { type: 'json' }
 
 test.describe('first paint without hydration', () => {
   test.use({ javaScriptEnabled: false })
@@ -100,16 +101,16 @@ test('logo paint follows the active palette and survives reload', async ({ page 
   const signature = page.locator('footer [data-hd-mark="signature"]')
   const signatureDot = signature.locator('path').last()
   const mark = signature.locator('path')
-  await expect(dot).toHaveCSS('fill', 'rgb(242, 133, 100)')
-  await expect(signatureDot).toHaveCSS('fill', 'rgb(242, 133, 100)')
-  await expect(mark.nth(1)).toHaveCSS('fill', 'rgb(255, 228, 212)')
+  await expect(dot).toHaveCSS('fill', rgb(source.brand.colors.coral[400]))
+  await expect(signatureDot).toHaveCSS('fill', rgb(source.brand.colors.coral[400]))
+  await expect(mark.nth(1)).toHaveCSS('fill', rgb(source.brand.colors.peach[200]))
   const picker = page.locator('#action').getByRole('button', { name: /Choose theme/ })
   await picker.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await picker.click()
   await page.getByRole('menuitemcheckbox', { name: 'Nuxt UI' }).click()
-  await expect(dot).not.toHaveCSS('fill', 'rgb(242, 133, 100)')
+  await expect(dot).not.toHaveCSS('fill', rgb(source.brand.colors.coral[400]))
   const primary = await dot.evaluate(el => getComputedStyle(el).fill)
-  await expect(mark.nth(1)).not.toHaveCSS('fill', 'rgb(255, 228, 212)')
+  await expect(mark.nth(1)).not.toHaveCSS('fill', rgb(source.brand.colors.peach[200]))
   await expect(mark.first()).toHaveCSS('fill', 'rgb(255, 255, 255)')
   await page.reload()
   await expect(dot).toHaveCSS('fill', primary)
@@ -128,6 +129,6 @@ test('logo paint follows the active palette and survives reload', async ({ page 
   await expect(signatureDot).toHaveCSS('fill', onInk)
   await expect(dot).toHaveCSS('fill', onInk)
   await page.getByRole('button', { name: 'Restore original theme' }).click()
-  await expect(dot).toHaveCSS('fill', 'rgb(242, 133, 100)')
+  await expect(dot).toHaveCSS('fill', rgb(source.brand.colors.coral[400]))
   await expect(wordmark.locator('path').first()).toHaveCSS('fill', 'rgb(250, 247, 242)')
 })

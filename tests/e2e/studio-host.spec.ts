@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures'
+import { test, expect, rgb } from './fixtures'
 import source from '../../src/brand/brand.studio.json' with { type: 'json' }
 
 test('guide exposes the configured brand facts', async ({ page }) => {
@@ -233,7 +233,7 @@ test('saved drafts follow the guide without shadowing either original', async ({
   await expect.poll(radius).toBe('0rem')
   await expect(floating).toContainText('Draft 1')
   const title = page.locator('.guide-hero h1')
-  const originalDot = 'rgb(242, 133, 100)'
+  const originalDot = rgb(source.brand.colors.coral[400])
   const accent = 'rgb(19, 143, 162)'
   const dot = title.locator('span')
   await expect(dot).toHaveCSS('color', accent)
@@ -624,12 +624,12 @@ test('floating theme controls align and leave the footer clear', async ({ page }
 })
 
 test('happydesigns keeps the signature and switches the form roles across modes', async ({ page }) => {
-  const lightError = 'rgb(212, 90, 121)'
-  const darkError = 'rgb(238, 145, 161)'
+  const lightError = rgb(source.brand.colors.rose[500])
+  const darkError = rgb(source.brand.colors.rose[400])
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/#action')
   const section = page.locator('#action')
-  await expect(page.locator('.guide-hero h1 [class*="guide-dot"]').first()).toHaveCSS('color', 'rgb(242, 133, 100)')
+  await expect(page.locator('.guide-hero h1 [class*="guide-dot"]').first()).toHaveCSS('color', rgb(source.brand.colors.coral[400]))
   await section.getByRole('link', { name: 'Open Brand Studio' }).click()
   const studio = page.getByRole('dialog', { name: 'Brand Studio' }).frameLocator('iframe')
   await expect(studio.getByRole('button', { name: 'Brand picker' })).toHaveText('happydesigns')
@@ -696,10 +696,10 @@ test('Dune selection follows the host and keeps signature coral separate from UI
   await expect(page.getByRole('figure').first()).toContainText(source.theme.cssVariables.light['--ui-bg-elevated'])
   await expect(page.getByText('500 · #CA5631')).toBeVisible()
   await page.goto('/')
-  const signature = 'rgb(242, 133, 100)'
+  const signature = rgb(source.brand.colors.coral[400])
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme })
-    const primary = colorScheme === 'light' ? 'rgb(202, 86, 49)' : signature
+    const primary = colorScheme === 'light' ? rgb(source.brand.colors.coral[500]) : signature
     await expect(page.locator('.guide-hero svg path').first()).toHaveCSS('fill', signature)
     await expect(page.locator('h1 span').first()).toHaveCSS('color', signature)
     await expect(page.locator('footer a span[class*=ink]').first()).toHaveCSS('color', signature)
@@ -773,9 +773,9 @@ test('retired comparisons fall back to the original and retain the Nuxt UI optio
   await studio.getByRole('button', { name: 'Close Brand Studio' }).click()
   await page.getByRole('button', { name: 'Restore original theme' }).click()
   const transfer = action.getByRole('button', { name: 'Confirm transfer' }).first()
-  await expect(transfer).toHaveCSS('background-color', 'rgb(36, 36, 35)')
+  await expect(transfer).toHaveCSS('background-color', rgb(source.brand.colors.graphite))
   await expect(transfer).toHaveClass(/disabled:bg-inverted/)
-  await expect(action.getByRole('tab', { name: 'Account' }).first()).toHaveCSS('color', 'rgb(202, 86, 49)')
+  await expect(action.getByRole('tab', { name: 'Account' }).first()).toHaveCSS('color', rgb(source.brand.colors.coral[500]))
   await page.goto('/docs/guide/colors')
   const reference = page.locator('[data-brand-reference]')
   await expect(reference).toContainText(source.brand.colors.coral[500])
