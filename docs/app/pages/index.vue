@@ -150,60 +150,24 @@ const guide = useHappydesignsGuide()
         viewBox="0 0 640 320"
         class="pointer-events-none w-full max-w-md self-end md:absolute md:bottom-0 md:right-6 md:w-[46%] md:max-w-[40rem] lg:right-8"
       >
-        <defs>
-          <clipPath id="build-stones">
-            <use href="#build-base" />
-            <use href="#build-middle" />
-            <use href="#build-top" />
-          </clipPath>
-          <path
-            id="build-base"
-            d="M66 320C62 254 110 221 200 209C390 182 595 212 584 320Z"
-          />
-          <path
-            id="build-middle"
-            d="M195 202C140 199 137 148 179 122C253 76 471 68 500 126C541 207 376 213 195 202Z"
-          />
-          <path
-            id="build-top"
-            d="M281 90C244 58 307 12 374 17C430 21 458 64 413 82C382 95 306 105 281 90Z"
-          />
-          <path
-            id="build-line"
-            d="M112 336C87 287 203 226 331 239C528 260 590 156 440 149C353 145 236 183 211 135C185 84 328 46 391 61"
-            fill="none"
-            stroke-width="16"
-            stroke-linecap="round"
-          />
-        </defs>
-        <use
-          href="#build-base"
-          fill="var(--guide-accent)"
-        />
-        <use
-          href="#build-middle"
+        <path
           fill="var(--guide-tint)"
+          d="M37 320A117 117 0 0 1 271 320Z"
         />
-        <use
-          href="#build-top"
+        <path
           fill="var(--guide-accent)"
+          d="M159 320V237a205 205 0 0 1 410 0v83H441v-83a77 77 0 0 0-154 0v83Z"
         />
-        <use
-          href="#build-line"
+        <path
+          fill="var(--guide-tint)"
+          d="M364 32a205 205 0 0 1 205 205v83H441v-83a77 77 0 0 0-77-77Z"
+        />
+        <path
+          d="M222 332V239a142 142 0 0 1 284 0v93"
+          fill="none"
           stroke="var(--guide-ink)"
-          class="dark:hidden"
+          stroke-width="18"
         />
-        <g class="hidden dark:block">
-          <use
-            href="#build-line"
-            stroke="var(--guide-paper)"
-          />
-          <use
-            href="#build-line"
-            stroke="var(--guide-ink)"
-            clip-path="url(#build-stones)"
-          />
-        </g>
       </svg>
     </UPageCTA>
   </div>
