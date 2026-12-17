@@ -634,6 +634,7 @@ test('happydesigns keeps the signature and switches the form roles across modes'
   const studio = page.getByRole('dialog', { name: 'Brand Studio' }).frameLocator('iframe')
   await expect(studio.getByRole('button', { name: 'Brand picker' })).toHaveText('happydesigns')
   await studio.getByRole('button', { name: 'Close Brand Studio' }).click()
+  await expect(page.getByRole('dialog', { name: 'Brand Studio' })).toBeHidden()
   await page.goto('/docs/guide/styles')
   await page.reload()
   const field = page.getByRole('textbox', { name: 'Project name' })
