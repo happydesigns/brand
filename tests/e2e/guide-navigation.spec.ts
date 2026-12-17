@@ -248,7 +248,11 @@ test('showcase fields stay legible in narrow and wide columns', async ({ page })
         const style = getComputedStyle(input)
         const textStyle = input.value ? style : getComputedStyle(input, '::placeholder')
         ctx.font = textStyle.font || `${textStyle.fontWeight} ${textStyle.fontSize} ${textStyle.fontFamily}`
-        const space = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+        // Input clientWidth excludes padding in some Chromium builds. Start
+        // from the border box so padding is always subtracted exactly once.
+        const space = input.getBoundingClientRect().width
+          - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth)
+          - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
         const text = input.value || input.placeholder
         const measured = ctx.measureText(text).width
         return measured > space + 1 ? [{ text, measured, space, font: ctx.font }] : []
