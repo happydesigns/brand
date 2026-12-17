@@ -52,8 +52,7 @@ diff --git a/app/components/app/AppHeader.vue b/app/components/app/AppHeader.vue
        </template>
  
 -      <UContentSearchButton class="lg:hidden" />
-+      <UContentSearchButton />
- 
+-
 -      <ClientOnly v-if="!forcedColorMode">
 -        <UColorModeButton />
 -
@@ -65,6 +64,8 @@ diff --git a/app/components/app/AppHeader.vue b/app/components/app/AppHeader.vue
 +        v-if="!forcedColorMode"
 +        color="neutral"
 +      />
++
++      <UContentSearchButton />
  
        <template v-if="links?.length">
          <UButton

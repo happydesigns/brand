@@ -440,7 +440,7 @@ test('home guide uses compact chapter links and keeps the full page titles', asy
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Spacing & layout')
 })
 
-test('the header links to the repository and the footer keeps the direct contacts', async ({ page }) => {
+test('the header links to the repository and the footer keeps the direct contacts', async ({ page, isMobile }) => {
   for (const path of ['/', '/docs/guide/installation']) {
     await page.goto(path)
     const repository = page.getByRole('banner').getByRole('link', { name: /repository on GitHub/ })
@@ -452,9 +452,13 @@ test('the header links to the repository and the footer keeps the direct contact
     const mode = header.getByRole('button', { name: /Switch to/ })
     await repository.focus()
     await page.keyboard.press('Tab')
-    await expect(search).toBeFocused()
-    await page.keyboard.press('Tab')
     await expect(mode).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(search).toBeFocused()
+    const controls = [repository, mode, search]
+    if (isMobile) controls.push(header.getByRole('button', { name: 'Open menu' }))
+    const positions = await Promise.all(controls.map(control => control.evaluate(el => el.getBoundingClientRect().left)))
+    expect(positions).toEqual([...positions].sort((a, b) => a - b))
     const footer = page.getByRole('contentinfo')
     await expect(footer.locator('a[href*="github.com"]')).toHaveCount(0)
     await expect(footer.locator('a[href="mailto:hello@happydesigns.de"]')).toBeVisible()
