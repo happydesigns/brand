@@ -280,7 +280,7 @@
         "--ui-container": "var(--container-8xl)",
         "--ui-bg": "#FCFAF7",
         "--ui-bg-muted": "#F3EEE8",
-        "--ui-bg-elevated": "var(--color-sand-200)",
+        "--ui-bg-elevated": "#EDE6DE",
         "--ui-bg-accented": "color-mix(in srgb, var(--color-sand-300) 75%, var(--color-sand-400))",
         "--ui-bg-inverted": "var(--color-graphite)",
         "--ui-text": "var(--color-graphite)",

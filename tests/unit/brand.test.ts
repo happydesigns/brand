@@ -83,11 +83,12 @@ function contrastRatio(first: string, second: string) {
   return (lighter + 0.05) / (darker + 0.05)
 }
 
-const elevatedSurface = happydesignsBrand.colors.sand[200]
+const elevatedSurface = cssVariables.light['--ui-bg-elevated']
 
 describe('accessible text pairs', () => {
-  it('uses Sand 200 for the light elevated surface', () => {
-    expect(cssVariables.light['--ui-bg-elevated']).toBe('var(--color-sand-200)')
+  it('keeps light Elevated distinct from Section without changing Sand 200', () => {
+    expect(elevatedSurface).toBe('#EDE6DE')
+    expect(happydesignsBrand.colors.sand[200]).toBe('#F0E9E2')
   })
 
   it.each([
