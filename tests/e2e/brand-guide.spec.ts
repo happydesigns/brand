@@ -132,7 +132,7 @@ test('the unchanged app symbol works on both backgrounds and downloads as SVG', 
   await page.goto('/docs/guide/logos')
   await page.getByRole('tab', { name: 'App icon' }).click()
   const panel = page.getByRole('tabpanel')
-  await expect(panel.locator('img[src="/logos/happydesigns-symbol.svg"]')).toHaveCount(2)
+  await expect(panel.locator('svg[data-hd-mark="symbol"]')).toHaveCount(2)
   const pending = page.waitForEvent('download')
   await panel.getByRole('link', { name: 'Download SVG' }).click()
   expect((await pending).suggestedFilename()).toBe('happydesigns-symbol.svg')

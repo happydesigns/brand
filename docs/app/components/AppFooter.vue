@@ -18,7 +18,6 @@ const contactLinks = [
         <div class="grid border-b border-(--guide-paper)/10 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div class="border-b border-(--guide-paper)/10 p-7 sm:p-10 lg:border-r lg:border-b-0">
             <HDLogo
-              class="[&_img]:aspect-[334/164]"
               variant="signature"
               mode="dark"
               size="xl"

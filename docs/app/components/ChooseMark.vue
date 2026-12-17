@@ -30,17 +30,15 @@ function path(file: string, dark = false) {
         >
           <div
             class="flex items-center justify-center rounded-md aspect-[1.65] border border-default"
-            :style="{ background: dark ? '#242423' : '#FFFFFF' }"
+            :style="{ background: dark ? 'var(--guide-ink)' : 'var(--color-white)' }"
           >
-            <img
-              :src="path(item.file, dark)"
-              :fetchpriority="item.file === 'wordmark' ? 'auto' : 'low'"
-              :width="item.width"
-              :height="item.height"
-              class="min-h-0 min-w-0"
-              :alt="item.title"
-              :style="{ width: item.dimension, aspectRatio: item.width + '/' + item.height }"
-            >
+            <HDMark
+              :variant="item.file"
+              :mode="dark ? 'dark' : 'light'"
+              :aria-label="item.title"
+              class="h-auto min-h-0 min-w-0"
+              :style="{ width: item.dimension }"
+            />
           </div>
           <figcaption class="mt-2 text-sm text-muted">
             {{ dark ? 'Dark' : 'Light' }} background

@@ -63,7 +63,14 @@ onBeforeUnmount(() => {
 
 <template>
   <div :class="{ 'guide-workspace': integrated }">
-    <IdBrandStudio />
+    <IdBrandStudio>
+      <template #host-logo>
+        <HDMark
+          aria-hidden="true"
+          class="studio-product-wordmark h-[22px] w-auto shrink-0 min-[481px]:h-7"
+        />
+      </template>
+    </IdBrandStudio>
     <UButton
       v-if="integrated"
       icon="i-lucide-minimize"

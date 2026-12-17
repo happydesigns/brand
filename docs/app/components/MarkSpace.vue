@@ -22,23 +22,11 @@ watch(mark, (item) => {
         class="border border-dashed border-accented"
         :style="{ padding: mark.file === 'symbol' ? '28px' : '12px' }"
       >
-        <img
-          :src="'/logos/happydesigns-'+mark.file+'.svg'"
-          :width="mark.file === 'symbol' ? 64 : 338"
-          :height="mark.file === 'symbol' ? 64 : 58"
-          loading="lazy"
-          :alt="mark.label"
-          :class="mark.file === 'symbol' ? 'size-24' : 'w-36 aspect-[338/58] dark:hidden'"
-        >
-        <img
-          v-if="mark.file==='wordmark'"
-          src="/logos/happydesigns-wordmark-inverse.svg"
-          width="338"
-          height="58"
-          loading="lazy"
-          alt="Wordmark"
-          class="hidden w-36 aspect-[338/58] dark:block"
-        >
+        <HDMark
+          :variant="mark.file === 'symbol' ? 'symbol' : 'wordmark'"
+          :aria-label="mark.label"
+          :class="mark.file === 'symbol' ? 'size-24' : 'w-36 h-auto'"
+        />
       </div>
     </div>
     <div class="flex min-w-0 flex-col gap-4">

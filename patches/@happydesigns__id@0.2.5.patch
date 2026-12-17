@@ -1,8 +1,8 @@
 diff --git a/studio/app/components/BrandStudio.vue b/studio/app/components/BrandStudio.vue
-index 6a73668..bcab1ef 100644
+index 6a73668..851386c 100644
 --- a/studio/app/components/BrandStudio.vue
 +++ b/studio/app/components/BrandStudio.vue
-@@ -23,7 +23,7 @@ import StudioViewport from './StudioViewport.vue'
+@@ -23,7 +23,7 @@
  import StudioViewportControls from './StudioViewportControls.vue'
  import { createBlankStudioDocument, createStudioDocument, createStudioProject, diffStudioDocuments, parseStudioDocument, studioDocumentMaxBytes } from '../../../src/studio'
  import { nuxtUiBrandTheme } from '../../../themes/nuxt-ui'
@@ -11,7 +11,7 @@ index 6a73668..bcab1ef 100644
  import type { StudioSession } from '../../editor'
  import { studioTemplates, withinStudioRoute, studioFrameUrl, acceptsStudioFrame } from '../../templates'
  import type { StudioDocument } from '../../../src/studio'
-@@ -147,7 +147,7 @@ const manageError = ref('')
+@@ -147,7 +147,7 @@
  const manageTarget = ref<StudioSession>()
  const manageAction = ref<'rename' | 'delete'>('rename')
  const manageName = ref('')
@@ -20,7 +20,7 @@ index 6a73668..bcab1ef 100644
  function openManager() {
    persist()
    manageTarget.value = undefined
-@@ -158,7 +158,7 @@ function openManager() {
+@@ -158,7 +158,7 @@
  function manageProject(project: StudioSession, action: 'rename' | 'delete') {
    manageTarget.value = project
    manageAction.value = action
@@ -29,7 +29,7 @@ index 6a73668..bcab1ef 100644
    manageError.value = ''
  }
  function saveManagedProject() {
-@@ -180,7 +180,7 @@ function saveManagedProject() {
+@@ -180,7 +180,7 @@
          manageError.value = 'Enter a name of 1–80 characters.'
          return
        }
@@ -38,7 +38,7 @@ index 6a73668..bcab1ef 100644
          manageError.value = 'A brand with this name already exists.'
          return
        }
-@@ -215,7 +215,57 @@ const catalog = [
+@@ -215,7 +215,57 @@
    ...Object.entries(config.idStudio?.brands ?? {}).map(([key, document]) => ({ key: `brand:${key}`, document: parseStudioDocument(document) })),
  ]
  const catalogKey = ref<string | undefined>(catalogPrefix + (isBaselineHost ? 'nuxt-ui' : 'host'))
@@ -97,7 +97,7 @@ index 6a73668..bcab1ef 100644
  const sourceRevision = ref('')
  const connected = ref(false)
  const sourceConflict = ref(false)
-@@ -245,10 +295,13 @@ function brandDescription(doc: StudioDocument) {
+@@ -245,10 +295,13 @@
  const brandGroups = computed(() => [
    { id: 'brands', label: 'Brands', items: catalog.map((item) => {
      const key = catalogPrefix + item.key
@@ -112,7 +112,7 @@ index 6a73668..bcab1ef 100644
  ])
  const brandMenuItems = computed(() => {
    const search = brandSearch.value.trim().toLocaleLowerCase()
-@@ -607,7 +660,7 @@ async function addLogo(file: File | null | undefined) {
+@@ -607,7 +660,7 @@
  }
  function send(frame: HTMLIFrameElement | undefined, doc: StudioDocument) {
    if (!frame?.contentWindow) return
@@ -121,7 +121,7 @@ index 6a73668..bcab1ef 100644
  }
  function refresh() {
    send(originalFrame.value, baseline.value)
-@@ -620,6 +673,20 @@ function receiveEmbeddedMode(event: Event) {
+@@ -620,6 +673,20 @@
    event.preventDefault()
  }
  function ready(event: MessageEvent) {
@@ -142,7 +142,7 @@ index 6a73668..bcab1ef 100644
    if (embedded.value && event.source === window.parent && event.origin === window.location.origin && event.data?.type === 'id-studio-embed-mode' && ['light', 'dark'].includes(event.data.mode)) {
      preference.value = event.data.mode
      return
-@@ -687,7 +754,13 @@ function persist() {
+@@ -687,7 +754,13 @@
    storedLocally.value = false
    try {
      const session: StudioSession = { id: projectId.value, baseline: clone(baseline.value), draft: clone(draft.value), exported: exported.value ? clone(exported.value) : undefined, updatedAt: Date.now(), catalogKey: catalogKey.value }
@@ -156,7 +156,7 @@ index 6a73668..bcab1ef 100644
      localStorage.setItem(lastProjectKey, projectId.value)
      if (config.idStudio?.firstPaintRevision) localStorage.setItem(firstPaintThemeKey(seed.brand.packageName || seed.brand.name), JSON.stringify(createFirstPaintTheme(projectId.value, draft.value.brand, draft.value.theme, config.idStudio.firstPaintRevision)))
      storedLocally.value = true
-@@ -790,7 +863,7 @@ onMounted(() => {
+@@ -790,7 +863,7 @@
      shellConfig.ui = (hostRuntime?.resolveUi
        ? hostRuntime.resolveUi(doc.theme.ui)
        : previewUi(hostUi, hostSeedUi, doc.theme.ui ?? {})) as typeof shellConfig.ui
@@ -165,7 +165,31 @@ index 6a73668..bcab1ef 100644
    }, { immediate: true, deep: true })
    onBeforeUnmount(() => {
      shellConfig.ui = hostUi
-@@ -937,9 +1010,10 @@ function documentIcons(doc: StudioDocument): Record<string, string> | undefined
+@@ -891,14 +964,15 @@
+           :aria-label="`${productName} home`"
+           :title="`Back to ${productName}`"
+         >
+-          <UColorModeImage
+-            v-if="config.idStudio?.host?.logo"
+-            :light="config.idStudio.host.logo.light"
+-            :dark="config.idStudio.host.logo.dark"
+-            alt=""
+-            class="shrink-0 object-contain"
+-            :class="productWordmark ? 'studio-product-wordmark h-[22px] min-[481px]:h-7 w-auto' : 'size-8'"
+-          />
++          <slot v-if="config.idStudio?.host?.logo" name="host-logo">
++            <UColorModeImage
++              :light="config.idStudio.host.logo.light"
++              :dark="config.idStudio.host.logo.dark"
++              alt=""
++              class="shrink-0 object-contain"
++              :class="productWordmark ? 'studio-product-wordmark h-[22px] min-[481px]:h-7 w-auto' : 'size-8'"
++            />
++          </slot>
+           <span
+             v-else
+             class="flex size-5 shrink-0 items-center justify-center text-primary"
+@@ -937,9 +1011,10 @@
                :trailing-icon="resolveIcon('i-lucide-chevron-down')"
                aria-label="Brand picker"
                class="studio-project-name studio-scene-trigger"
@@ -177,7 +201,7 @@ index 6a73668..bcab1ef 100644
              </UButton>
              <template #brand-leading="{ item }">
                <StudioBrandThumbnail :document="item.document" />
-@@ -1034,7 +1108,7 @@ function documentIcons(doc: StudioDocument): Record<string, string> | undefined
+@@ -1034,7 +1109,7 @@
            @submit.prevent="saveManagedProject"
          >
            <template v-if="manageAction === 'delete'">
@@ -186,7 +210,7 @@ index 6a73668..bcab1ef 100644
              <p class="text-sm text-muted break-words">
                {{ manageTarget.draft.brand.packageName || manageTarget.draft.brand.name }} · {{ new Date(manageTarget.updatedAt).toLocaleString() }}
              </p>
-@@ -1080,9 +1154,9 @@ function documentIcons(doc: StudioDocument): Record<string, string> | undefined
+@@ -1080,9 +1155,9 @@
                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                    <p
                      class="min-w-0 truncate font-medium"
@@ -198,7 +222,7 @@ index 6a73668..bcab1ef 100644
                    </p><UBadge
                      v-if="project.id === projectId"
                      color="neutral"
-@@ -1108,7 +1182,7 @@ function documentIcons(doc: StudioDocument): Record<string, string> | undefined
+@@ -1108,7 +1183,7 @@
                    color="neutral"
                    variant="outline"
                    size="sm"
@@ -207,7 +231,7 @@ index 6a73668..bcab1ef 100644
                    @click="manageOpen = false; pickBrand(() => restore(project))"
                  >
                    Open
-@@ -1122,7 +1196,7 @@ function documentIcons(doc: StudioDocument): Record<string, string> | undefined
+@@ -1122,7 +1197,7 @@
                        color="neutral"
                        variant="ghost"
                        :icon="resolveIcon('i-lucide-ellipsis')"
@@ -216,7 +240,7 @@ index 6a73668..bcab1ef 100644
                      />
                    </UTooltip>
                  </UDropdownMenu>
-@@ -1261,15 +1335,26 @@ function documentIcons(doc: StudioDocument): Record<string, string> | undefined
+@@ -1261,15 +1336,26 @@
              :failed="failedFrames.draft"
              @retry="retryPreview"
            >
@@ -252,7 +276,7 @@ index 6a73668..bcab1ef 100644
            </StudioViewport>
          </section>
        </div>
-@@ -1806,6 +1891,7 @@ html[data-id-studio-theme] body { margin: 0; overflow: hidden; }
+@@ -1806,6 +1892,7 @@
  </style>
  
  <style scoped>
@@ -260,7 +284,7 @@ index 6a73668..bcab1ef 100644
  .studio-shell { box-sizing: border-box; height: 100dvh; max-width: 1680px; margin: auto; padding: 0 20px 12px; display: flex; flex-direction: column; gap: 10px; background: transparent; color: var(--ui-text); }
  .studio-header { flex: none; margin-bottom: -10px; padding-inline: 24px; min-height: 64px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }.studio-project-name { min-width: 0; max-width: 100%; justify-self: start; }.studio-review { justify-self: end; }
  .studio-product { justify-self: start; white-space: nowrap; font-size: 20px; }
-@@ -1842,7 +1928,7 @@ iframe { display: block; width: 100%; flex: 1; min-height: 0; border: 0; backgro
+@@ -1842,7 +1929,7 @@
  @media (max-width: 700px) {
    .studio-shell { padding: 0 8px 8px; gap: 8px; }.studio-header { margin-bottom: -8px; min-height: 48px; gap: 8px; }.studio-scenes { flex: 1; justify-content: center; gap: 4px; }.studio-scenes > * { min-width: 0; max-width: 130px; }.studio-project-actions { display: none; }.studio-project-menu { display: inline-flex; flex: none; }
    .studio-dock-settings > * { flex: none; }

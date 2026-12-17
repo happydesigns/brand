@@ -23,10 +23,10 @@ export const iconFamilies = [
 ]
 
 export const placements = [
-  { label: 'Header', file: 'wordmark', width: 338, height: 58, title: 'Wordmark', reason: 'Let the name stand alone in the header. The favicon already carries the symbol.', dimension: '76%' },
-  { label: 'App icon', file: 'symbol', width: 64, height: 64, title: 'Full symbol', reason: 'Keep the white tile in both modes. The graphite h, peach field and coral dot stay together.', dimension: '35%' },
-  { label: 'Footer', file: 'signature', width: 334, height: 164, title: 'Signature', reason: 'Use the stacked signature when there’s room. In a narrow footer, keep the wordmark or use the reduced horizontal lockup.', dimension: '57%' },
-  { label: 'Print', file: 'symbol-reduced', width: 41, height: 46, title: 'Reduced symbol', reason: 'Use the reduced symbol for small reproduction. Agree on a single ink with the printer before converting the artwork.', dimension: '35%' }
+  { label: 'Header', file: 'wordmark' as const, title: 'Wordmark', reason: 'Let the name stand alone in the header. The favicon already carries the symbol.', dimension: '76%' },
+  { label: 'App icon', file: 'symbol' as const, title: 'Full symbol', reason: 'Keep the white tile in both modes. The letter, field and dot stay together.', dimension: '35%' },
+  { label: 'Footer', file: 'signature' as const, title: 'Signature', reason: 'Use the stacked signature when there’s room. In a narrow footer, keep the wordmark or use the reduced horizontal lockup.', dimension: '57%' },
+  { label: 'Print', file: 'symbol-reduced' as const, title: 'Reduced symbol', reason: 'Use the reduced symbol for small reproduction. Agree on a single ink with the printer before converting the artwork.', dimension: '35%' }
 ]
 
 export const decisions = [

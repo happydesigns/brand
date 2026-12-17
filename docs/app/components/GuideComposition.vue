@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import wordmark from '../../../app/assets/logos/happydesigns-wordmark.svg?inline'
-import inverse from '../../../app/assets/logos/happydesigns-wordmark-inverse.svg?inline'
-
 const items = [
   { label: 'Wide', mobile: false },
   { label: 'Narrow', mobile: true }
@@ -26,22 +23,10 @@ const items = [
             class="flex min-w-0 flex-col items-start justify-between"
             :class="item.mobile ? 'p-[8cqw]' : 'p-[5cqw] pe-0'"
           >
-            <img
-              class="h-auto dark:hidden"
+            <HDMark
+              class="h-auto"
               :class="item.mobile ? 'w-[45cqw]' : 'w-[22cqw]'"
-              width="338"
-              height="58"
-              :src="wordmark"
-              alt="happydesigns"
-            >
-            <img
-              class="hidden h-auto dark:block"
-              :class="item.mobile ? 'w-[45cqw]' : 'w-[22cqw]'"
-              width="338"
-              height="58"
-              :src="inverse"
-              alt="happydesigns"
-            >
+            />
             <p
               class="font-semibold leading-none text-highlighted"
               :class="item.mobile ? 'text-[12cqw]' : 'text-[7.6cqw]'"
