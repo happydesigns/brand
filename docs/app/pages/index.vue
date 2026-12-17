@@ -14,7 +14,7 @@ const guideActions = [
 ]
 const linkLayout = 'gap-x-3 sm:gap-x-6 max-[22rem]:flex-col max-[22rem]:[&>a]:justify-center'
 
-const showcaseTitle = 'Components & templates'
+const showcaseTitle = 'Design in action'
 
 useSeoMeta({ title: 'Brand guide' })
 const { guideSurfaces, guideNavigation } = useAppConfig()
