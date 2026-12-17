@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { surfaces } from '../guide-data/colors'
+const surfaces = useGuideSurfaces()
 </script>
 
 <template>

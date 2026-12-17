@@ -3,12 +3,11 @@ import { cssVariables, happydesignsSemanticColors } from '../../../src/brand/bra
 
 const { colors } = happydesignsBrand
 const references: Record<string, string> = {
-  'var(--color-sand-200)': colors.sand[200],
   'var(--color-white)': '#FFFFFF',
   'var(--color-graphite)': colors.graphite
 }
 
-// Show both modes of the original palette even when a Studio draft is active.
+// Default values for initial rendering and the server-generated Markdown.
 export const surfaces = (['light', 'dark'] as const).map((mode) => {
   const values = cssVariables[mode]
   const resolve = (key: keyof typeof values) => references[values[key]] ?? values[key]

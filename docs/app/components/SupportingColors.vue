@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { feedback, surfaces } from '../guide-data/colors'
+import { feedback } from '../guide-data/colors'
 
+const surfaces = useGuideSurfaces()
 const { selectedDocument, choices, current } = useGuideTheme()
 const { idStudio } = useAppConfig()
 const label = computed(() => choices.value.find(choice => choice.key === current.value)?.label)
@@ -9,7 +10,7 @@ const samples = computed(() => {
   return feedback.map((item) => {
     const name = theme.ui?.colors?.[item.role] ?? item.role
     const scale = brand.colors[name]
-    const rows = surfaces.map((surface) => {
+    const rows = surfaces.value.map((surface) => {
       const token = '--ui-' + item.role
       const value = theme.cssVariables?.[surface.mode]?.[token]
       const shade = value?.match(/-(\d+)\)$/)?.[1] ?? (surface.mode === 'light' ? '500' : '400')
