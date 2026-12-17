@@ -59,9 +59,9 @@ replace that document per frame, so documented values follow the draft too.
 Brand-owned prose describes intent and usage; it must not duplicate palette
 tables, font stacks, icon mappings or generated component settings.
 
-`docs/app/pages/index.vue` pairs the interactive `BrandHomeHero` with three clear entry points: Studio, principles, and installation. `/studio?browse=true` presents the shared Components scene; Landing and Docs offer the same identity in page contexts. Customize opens the inspector without switching to another preview implementation.
+`docs/app/pages/index.vue` links to the guide and installation, then embeds the Studio showcase in Design in action. `/studio?browse=true` presents the shared Components scene; Landing and Docs offer the same identity in page contexts. Customize opens the inspector without switching to another preview implementation.
 
-Brand-owned documentation covers meaning, typography, logo usage, and voice. Component API documentation stays upstream in Nuxt UI. Historical component URLs redirect into Studio. The [Installation chapter](docs/content/docs/01.guide/09.installation.md) at `/docs/guide/installation` explains how to add the layer to a Nuxt UI project.
+Brand-owned documentation covers meaning, typography, logo usage, and voice. Component API documentation stays upstream in Nuxt UI. Historical component URLs redirect into Studio. The [Installation chapter](docs/content/docs/01.guide/08.installation.md) at `/docs/guide/installation` explains how to add the layer to a Nuxt UI project.
 
 ## Verification Boundary
 

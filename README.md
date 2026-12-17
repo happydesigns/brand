@@ -63,12 +63,12 @@ The layer no longer registers CSS automatically. Existing consumers must add thi
 
 - `coral` is the signature accent and logo dot. Canonical value: `#F28564`.
 - `graphite` is the premium text and filled-control color. Canonical value: `#242423`.
-- `warm-white` is the default page ground. Canonical value: `#FAF7F2`.
+- `warm-white` is the light ink on Graphite. Canonical value: `#FAF7F2`.
 - `peach` is atmosphere and logo-field color. Canonical value: `#FFE4D4`.
-- `petrol` is the technical counterweight for developer, module, and system signals.
+- `plum` is the secondary accent for supporting actions and labels.
 - `butter` is a soft warning color.
-- `plum` is quiet informational color.
-- `seafoam` is constructive success and sustainability color.
+- `azure` is the informational color.
+- `meadow` is the success color.
 - `sand` is the warm neutral scale for borders, muted surfaces, and secondary UI.
 - `rose` is restrained destructive and error color.
 
@@ -82,15 +82,15 @@ The layer configures Nuxt UI semantic colors:
 
 ```ts
 primary: 'coral'
-secondary: 'petrol'
-success: 'seafoam'
-info: 'plum'
+secondary: 'plum'
+success: 'meadow'
+info: 'azure'
 warning: 'butter'
 error: 'rose'
 neutral: 'sand'
 ```
 
-It also adds light-touch defaults for buttons, badges, cards, inputs, textarea, select, tabs, alerts, and keyboard hints.
+Buttons default to neutral and tabs default to the link variant.
 
 ## Typography
 
@@ -132,7 +132,7 @@ pnpm dev
 pnpm verify
 ```
 
-The owned browser suite checks the production guide on desktop and mobile: installation, navigation, the local theme reveal, color mode, long content and configured integrations. Accessibility checks reject new node-level findings; three documented Docus findings remain. Run `pnpm test:visual` for review screenshots and `pnpm test:compatibility` before upstream upgrades. See CONTRIBUTING.md for ownership and limitations.
+The owned browser suite checks the production guide on desktop and mobile: installation, navigation, the theme picker, color mode, long content and configured integrations. Accessibility checks reject new node-level findings; the expected violation list is empty. Run `pnpm test:visual` for review screenshots and `pnpm test:compatibility` before upstream upgrades. See CONTRIBUTING.md for ownership and limitations.
 
 `pnpm verify:consumer` packs the public layer and installs it in a fresh temporary Nuxt UI application outside workspace overrides. It checks the production build, light/dark rendering, public assets and consumer app-config precedence without ID or Docus. Screenshots and the temporary application path are recorded under `.tmp/consumer/` for inspection.
 
@@ -140,7 +140,7 @@ The owned browser suite checks the production guide on desktop and mobile: insta
 
 Open `/studio?browse=true` for Components and Templates. Customize opens Brand, Palette, Typography and Appearance. Compare the draft with the applied brand, then use Changes to review it. In local development, Apply updates the connected `src/brand/brand.studio.json` after a revision check and regenerates the derived files. On the public site, download the source and run `pnpm generate:layer` after applying it in your checkout. New client brands start from New brand in the project menu.
 
-The short guide keeps palette meaning, typography, logos and voice. Nuxt UI owns the component API documentation. Legacy component-family URLs redirect to the shared preview. The [Installation chapter](docs/content/docs/01.guide/09.installation.md) at `/docs/guide/installation` explains how to add the layer to a Nuxt UI project.
+The short guide keeps palette meaning, typography, logos and voice. Nuxt UI owns the component API documentation. Legacy component-family URLs redirect to the shared preview. The [Installation chapter](docs/content/docs/01.guide/08.installation.md) at `/docs/guide/installation` explains how to add the layer to a Nuxt UI project.
 
 ## Template previews
 
