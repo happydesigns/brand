@@ -276,7 +276,24 @@ index 6a73668..851386c 100644
            </StudioViewport>
          </section>
        </div>
-@@ -1806,6 +1892,7 @@
+@@ -1486,11 +1572,15 @@
+               orientation="vertical"
+               class="studio-desktop h-5 mx-1"
+             />
+-            <UTooltip :text="`Randomize ${randomScopes.find(item => item.value === randomScope)?.label.toLowerCase()}`">
++            <UTooltip
++              :text="`Randomize ${randomScopes.find(item => item.value === randomScope)?.label.toLowerCase()}`"
++              :kbds="guide ? ['alt', 'shift', 'R'] : undefined"
++            >
+               <UButton
+                 size="xs"
+                 class="p-1.5"
+                 :icon="resolveIcon('i-lucide-dices')"
++                :aria-keyshortcuts="guide ? 'Alt+Shift+R' : undefined"
+                 :aria-label="`Randomize ${randomScopes.find(item => item.value === randomScope)?.label.toLowerCase()}`"
+                 color="neutral"
+                 variant="ghost"
+@@ -1806,6 +1896,7 @@
  </style>
  
  <style scoped>
@@ -284,7 +301,7 @@ index 6a73668..851386c 100644
  .studio-shell { box-sizing: border-box; height: 100dvh; max-width: 1680px; margin: auto; padding: 0 20px 12px; display: flex; flex-direction: column; gap: 10px; background: transparent; color: var(--ui-text); }
  .studio-header { flex: none; margin-bottom: -10px; padding-inline: 24px; min-height: 64px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }.studio-project-name { min-width: 0; max-width: 100%; justify-self: start; }.studio-review { justify-self: end; }
  .studio-product { justify-self: start; white-space: nowrap; font-size: 20px; }
-@@ -1842,7 +1929,7 @@
+@@ -1842,7 +1933,7 @@
  @media (max-width: 700px) {
    .studio-shell { padding: 0 8px 8px; gap: 8px; }.studio-header { margin-bottom: -8px; min-height: 48px; gap: 8px; }.studio-scenes { flex: 1; justify-content: center; gap: 4px; }.studio-scenes > * { min-width: 0; max-width: 130px; }.studio-project-actions { display: none; }.studio-project-menu { display: inline-flex; flex: none; }
    .studio-dock-settings > * { flex: none; }

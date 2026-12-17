@@ -46,8 +46,6 @@ onMounted(() => {
     void router.replace({ query: { ...route.query, embed: undefined, guide: undefined } })
     return
   }
-  randomizer()?.setAttribute('aria-keyshortcuts', 'Alt+Shift+R')
-  randomizer()?.setAttribute('title', 'Randomize (Alt + Shift + R)')
   watch(() => color.preference, (mode) => {
     window.parent.postMessage({ type: 'guide-mode', mode }, location.origin)
   })

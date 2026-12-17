@@ -407,6 +407,19 @@ test('draft toolbar shares one surface and preserves a visible desktop separator
   }))
 })
 
+test('the randomizer tooltip shows the guide shortcut', async ({ page, isMobile }) => {
+  await page.goto('/')
+  await page.locator('#action').getByRole('link', { name: 'Open Brand Studio' }).click()
+  const studio = page.getByRole('dialog', { name: 'Brand Studio' }).frameLocator('iframe')
+  const dice = studio.getByRole('button', { name: /^Randomize / })
+  await expect(dice).toHaveAttribute('aria-keyshortcuts', 'Alt+Shift+R')
+  if (isMobile) return
+  await dice.hover()
+  const tooltip = studio.locator('[data-slot="content"]:has(> [data-slot="kbds"])')
+  await expect(tooltip).toContainText('Randomize ')
+  await expect(tooltip.locator('kbd')).toHaveText([/Alt|⌥/, '⇧', 'R'])
+})
+
 test('guide shortcuts roll a saved draft, toggle Studio and return to the original', async ({ page }) => {
   await page.goto('/docs/guide/overview')
   const host = page.locator('header').getByRole('button', { name: /Switch to/ }).first()
