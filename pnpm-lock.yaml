@@ -9,7 +9,7 @@ overrides:
 
 patchedDependencies:
   '@happydesigns/id@0.2.5':
-    hash: 6ec36087ce4d9d84bf24632df1a504ee50e2e046c6dba3d312cf982ecc351e79
+    hash: e5ecaabfbd52cb941ae4c2f5191a2ba57a542e6c6677c91464cb47966ea4269b
     path: patches/@happydesigns__id@0.2.5.patch
   '@nuxt/content@3.17.0':
     hash: 06422e1e2ed5c29c4ede743c4dd263160120f98a46a96e3b7e4976aa2ec6fff9
@@ -34,7 +34,7 @@ importers:
         version: 4.14.1(playwright-core@1.66.0)
       '@happydesigns/id':
         specifier: 0.2.5
-        version: 0.2.5(patch_hash=6ec36087ce4d9d84bf24632df1a504ee50e2e046c6dba3d312cf982ecc351e79)(d3c19583b87ed3f7b6a6ec21842a9da7)
+        version: 0.2.5(patch_hash=e5ecaabfbd52cb941ae4c2f5191a2ba57a542e6c6677c91464cb47966ea4269b)(d3c19583b87ed3f7b6a6ec21842a9da7)
       '@iconify-json/bi':
         specifier: ^1.2.7
         version: 1.2.7
@@ -8589,7 +8589,7 @@ snapshots:
       '@floating-ui/utils': 0.2.12
       vue: 3.5.47(typescript@6.0.3)
 
-  '@happydesigns/id@0.2.5(patch_hash=6ec36087ce4d9d84bf24632df1a504ee50e2e046c6dba3d312cf982ecc351e79)(d3c19583b87ed3f7b6a6ec21842a9da7)':
+  '@happydesigns/id@0.2.5(patch_hash=e5ecaabfbd52cb941ae4c2f5191a2ba57a542e6c6677c91464cb47966ea4269b)(d3c19583b87ed3f7b6a6ec21842a9da7)':
     dependencies:
       '@nuxt/devtools-kit': 3.4.2(@nuxt/schema@4.5.2)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.5.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.5.2)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.5.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))

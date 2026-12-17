@@ -283,13 +283,13 @@ index 6a73668..851386c 100644
 -            <UTooltip :text="`Randomize ${randomScopes.find(item => item.value === randomScope)?.label.toLowerCase()}`">
 +            <UTooltip
 +              :text="`Randomize ${randomScopes.find(item => item.value === randomScope)?.label.toLowerCase()}`"
-+              :kbds="guide ? ['alt', 'shift', 'R'] : undefined"
++              :kbds="guide ? ['alt', 'R'] : undefined"
 +            >
                <UButton
                  size="xs"
                  class="p-1.5"
                  :icon="resolveIcon('i-lucide-dices')"
-+                :aria-keyshortcuts="guide ? 'Alt+Shift+R' : undefined"
++                :aria-keyshortcuts="guide ? 'Alt+R Alt+Shift+R' : undefined"
                  :aria-label="`Randomize ${randomScopes.find(item => item.value === randomScope)?.label.toLowerCase()}`"
                  color="neutral"
                  variant="ghost"

@@ -6,7 +6,8 @@ export function useGuideShortcuts(frame: Ref<HTMLIFrameElement | undefined>, rea
     if (route.query.idPreview !== undefined) return
     const blocked = (doc: Document) => doc.querySelector('dialog[open]:not([aria-label="Brand Studio"]), [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"][data-state="open"], [aria-expanded="true"][aria-haspopup]')
     function keydown(event: KeyboardEvent) {
-      if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.isComposing || event.defaultPrevented) return
+      if (!event.altKey || event.getModifierState('AltGraph') || event.ctrlKey || event.metaKey || event.isComposing || event.defaultPrevented) return
+      if (!event.shiftKey && event.code !== 'KeyR') return
       if (!['KeyS', 'KeyR', 'Digit0'].includes(event.code)) return
       const doc = (event.currentTarget as Window).document
       if (doc.activeElement?.closest('input, textarea, select, [contenteditable]:not([contenteditable=false]), [role="textbox"], [role="combobox"]')) return

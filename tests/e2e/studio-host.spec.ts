@@ -412,12 +412,12 @@ test('the randomizer tooltip shows the guide shortcut', async ({ page, isMobile 
   await page.locator('#action').getByRole('link', { name: 'Open Brand Studio' }).click()
   const studio = page.getByRole('dialog', { name: 'Brand Studio' }).frameLocator('iframe')
   const dice = studio.getByRole('button', { name: /^Randomize / })
-  await expect(dice).toHaveAttribute('aria-keyshortcuts', 'Alt+Shift+R')
+  await expect(dice).toHaveAttribute('aria-keyshortcuts', 'Alt+R Alt+Shift+R')
   if (isMobile) return
   await dice.hover()
   const tooltip = studio.locator('[data-slot="content"]:has(> [data-slot="kbds"])')
   await expect(tooltip).toContainText('Randomize ')
-  await expect(tooltip.locator('kbd')).toHaveText([/Alt|⌥/, '⇧', 'R'])
+  await expect(tooltip.locator('kbd')).toHaveText([/Alt|⌥/, 'R'])
 })
 
 test('guide shortcuts roll a saved draft, toggle Studio and return to the original', async ({ page }) => {
@@ -433,7 +433,7 @@ test('guide shortcuts roll a saved draft, toggle Studio and return to the origin
   const original = await accent()
   await page.keyboard.press('r')
   await expect(draft).toHaveCount(0)
-  await shortcut('KeyR')
+  await page.keyboard.press('Alt+KeyR')
   await expect(draft).toContainText('Draft 1', { timeout: 20000 })
   await expect(studio).toHaveCount(0)
   const first = await accent()
