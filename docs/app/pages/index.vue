@@ -151,22 +151,23 @@ const guide = useHappydesignsGuide()
         class="pointer-events-none w-full max-w-md self-end md:absolute md:bottom-0 md:right-6 md:w-[46%] md:max-w-[40rem] lg:right-8"
       >
         <path
+          fill="var(--guide-accent)"
+          d="M56 320C60 255 170 218 297 218C425 218 515 251 521 320Z"
+        />
+        <path
           fill="var(--guide-tint)"
-          d="M37 320A117 117 0 0 1 271 320Z"
+          d="M180 190C176 145 300 119 407 119C511 119 597 153 591 197C585 236 483 242 381 233C288 225 184 237 180 190Z"
         />
         <path
           fill="var(--guide-accent)"
-          d="M159 320V237a205 205 0 0 1 410 0v83H441v-83a77 77 0 0 0-154 0v83Z"
+          d="M127 100C128 56 229 30 302 34C373 38 452 77 449 108C446 139 366 131 293 136C205 142 126 136 127 100Z"
         />
         <path
-          fill="var(--guide-tint)"
-          d="M364 32a205 205 0 0 1 205 205v83H441v-83a77 77 0 0 0-77-77Z"
-        />
-        <path
-          d="M222 332V239a142 142 0 0 1 284 0v93"
+          d="M121 330C137 250 314 283 370 196C402 146 316 147 304 184C289 232 500 215 475 168C452 125 302 80 216 99"
           fill="none"
           stroke="var(--guide-ink)"
-          stroke-width="18"
+          stroke-linecap="round"
+          stroke-width="16"
         />
       </svg>
     </UPageCTA>
