@@ -13,25 +13,25 @@
         "200": "#F0E9E2",
         "300": "#DDD4CA",
         "400": "#C6BCB0",
-        "500": "#AEA498",
-        "600": "#90877D",
-        "700": "#6E6760",
+        "500": "#A59C92",
+        "600": "#867E75",
+        "700": "#68615A",
         "800": "#504A45",
         "900": "#332F2B",
         "950": "#1B1916"
       },
       "coral": {
-        "50": "#FFF2ED",
-        "100": "#FFE2D8",
-        "200": "#FFC8B7",
-        "300": "#FFA68D",
-        "400": "#F99578",
-        "500": "#F28564",
-        "600": "#DD6444",
-        "700": "#B84B31",
-        "800": "#873622",
-        "900": "#542116",
-        "950": "#311009"
+        "50": "#FFF6F3",
+        "100": "#FFE2D7",
+        "200": "#FDC9B5",
+        "300": "#FBA98C",
+        "400": "#F28564",
+        "500": "#BF502C",
+        "600": "#9B3B1B",
+        "700": "#792B11",
+        "800": "#5A1F0B",
+        "900": "#3D1508",
+        "950": "#240C05"
       },
       "peach": {
         "50": "#FFF8F4",
@@ -47,76 +47,115 @@
         "950": "#27130C"
       },
       "petrol": {
-        "50": "#EAF4F5",
-        "100": "#D0E6E8",
-        "200": "#9BC9CF",
-        "300": "#78B5BE",
-        "400": "#65A8B1",
-        "500": "#2F6374",
-        "600": "#254E5C",
-        "700": "#1F3F4A",
-        "800": "#183039",
-        "900": "#101F26",
-        "950": "#070F13"
+        "50": "#F2FAFC",
+        "100": "#E1F2F7",
+        "200": "#C8E8F0",
+        "300": "#A8D9E6",
+        "400": "#6DB6C1",
+        "500": "#138FA2",
+        "600": "#007182",
+        "700": "#005765",
+        "800": "#00404A",
+        "900": "#012C32",
+        "950": "#041A1E"
       },
       "butter": {
-        "50": "#FFF9DF",
-        "100": "#FFF0B8",
-        "200": "#F7E29A",
-        "300": "#F0D97F",
-        "400": "#EBD172",
-        "500": "#E8CE69",
-        "600": "#CFAA3D",
-        "700": "#A77D22",
-        "800": "#7E5D18",
-        "900": "#5C4311",
-        "950": "#3C2C0B"
+        "50": "#FCF8ED",
+        "100": "#F7EED5",
+        "200": "#F1E1B3",
+        "300": "#E7CE88",
+        "400": "#D0AF4B",
+        "500": "#AD840C",
+        "600": "#8B6800",
+        "700": "#6C4F00",
+        "800": "#4F3900",
+        "900": "#352600",
+        "950": "#1D1501"
       },
       "plum": {
-        "50": "#F4F1F6",
-        "100": "#E6DFEA",
-        "200": "#CFC2D6",
-        "300": "#C0B2CA",
-        "400": "#B1A0BC",
-        "500": "#71617F",
-        "600": "#574B63",
-        "700": "#3F3748",
-        "800": "#2B2430",
-        "900": "#1A161E",
-        "950": "#0D0B10"
+        "50": "#FBF7FD",
+        "100": "#F3EBF8",
+        "200": "#EADBF2",
+        "300": "#DDC6E9",
+        "400": "#BC9ECC",
+        "500": "#9B70B0",
+        "600": "#7B568E",
+        "700": "#5E416D",
+        "800": "#452F50",
+        "900": "#2E1F35",
+        "950": "#1A121F"
       },
       "seafoam": {
-        "50": "#EEFBF5",
-        "100": "#D3F5E3",
-        "200": "#A8E6DA",
-        "300": "#74DBAD",
-        "400": "#43C38C",
-        "500": "#1FA573",
-        "600": "#178858",
-        "700": "#126144",
-        "800": "#0D4531",
-        "900": "#082A1D",
-        "950": "#04150E"
+        "50": "#F2FBF6",
+        "100": "#E0F4E8",
+        "200": "#C6ECD6",
+        "300": "#A5DFBF",
+        "400": "#52C294",
+        "500": "#1E956C",
+        "600": "#067753",
+        "700": "#015C3F",
+        "800": "#01432E",
+        "900": "#052D1F",
+        "950": "#051B12"
       },
       "rose": {
-        "50": "#FFF1F1",
-        "100": "#FFE0DF",
-        "200": "#F8BDBA",
-        "300": "#EB918D",
-        "400": "#D96863",
-        "500": "#BD4D49",
-        "600": "#983B38",
-        "700": "#72302E",
-        "800": "#4D2322",
-        "900": "#311817",
-        "950": "#1C0E0D"
+        "50": "#FFF6F7",
+        "100": "#FFE0E4",
+        "200": "#FBC6CD",
+        "300": "#F4A4B1",
+        "400": "#E37B90",
+        "500": "#C14968",
+        "600": "#9C3651",
+        "700": "#7A283E",
+        "800": "#5B1D2D",
+        "900": "#3F151F",
+        "950": "#260D13"
+      },
+      "dusk": {
+        "50": "#F7F8FD",
+        "100": "#EBEEF8",
+        "200": "#DBE1F2",
+        "300": "#C6CFE9",
+        "400": "#A7B0D1",
+        "500": "#7A84B0",
+        "600": "#5E668D",
+        "700": "#454D6B",
+        "800": "#31364D",
+        "900": "#1F2332",
+        "950": "#10121B"
+      },
+      "meadow": {
+        "50": "#F2FBF5",
+        "100": "#D5EEDD",
+        "200": "#ADDCBC",
+        "300": "#7FC596",
+        "400": "#4FAB6F",
+        "500": "#008341",
+        "600": "#006835",
+        "700": "#02512A",
+        "800": "#043C20",
+        "900": "#062816",
+        "950": "#05170D"
+      },
+      "azure": {
+        "50": "#F4F9FF",
+        "100": "#E4F0FF",
+        "200": "#CEE3FF",
+        "300": "#B2D2FB",
+        "400": "#89B4E9",
+        "500": "#5088CF",
+        "600": "#396BA9",
+        "700": "#2A5183",
+        "800": "#1E3B61",
+        "900": "#142841",
+        "950": "#0B1726"
       }
     },
     "roles": {
       "signature": "coral",
-      "technical": "petrol",
-      "positive": "seafoam",
-      "informational": "plum",
+      "technical": "plum",
+      "positive": "meadow",
+      "informational": "azure",
       "caution": "butter",
       "destructive": "rose",
       "structure": "sand"
@@ -239,36 +278,38 @@
     "cssVariables": {
       "light": {
         "--ui-container": "var(--container-8xl)",
-        "--ui-bg": "var(--color-warm-white)",
-        "--ui-bg-muted": "var(--color-sand-100)",
-        "--ui-bg-elevated": "#FDFBF8",
-        "--ui-bg-accented": "var(--color-sand-300)",
+        "--ui-bg": "#FCFAF7",
+        "--ui-bg-muted": "#F3EEE8",
+        "--ui-bg-elevated": "#EDE6DE",
+        "--ui-bg-accented": "color-mix(in srgb, var(--color-sand-300) 75%, var(--color-sand-400))",
         "--ui-bg-inverted": "var(--color-graphite)",
         "--ui-text": "var(--color-graphite)",
-        "--ui-text-highlighted": "var(--color-graphite)",
+        "--ui-text-highlighted": "var(--color-sand-950)",
+        "--ui-text-toned": "var(--color-sand-800)",
         "--ui-text-muted": "var(--color-sand-700)",
         "--ui-text-dimmed": "var(--color-sand-600)",
         "--ui-text-inverted": "var(--color-warm-white)",
-        "--ui-border": "var(--color-sand-300)",
-        "--ui-border-muted": "var(--color-sand-200)",
-        "--ui-border-accented": "var(--color-sand-400)",
-        "--ui-primary": "var(--ui-color-primary-700)",
-        "--ui-secondary": "var(--color-petrol-500)",
-        "--ui-success": "var(--ui-color-success-700)",
-        "--ui-info": "var(--ui-color-info-600)",
-        "--ui-warning": "var(--ui-color-warning-800)",
-        "--ui-error": "var(--ui-color-error-600)",
+        "--ui-border": "color-mix(in srgb, var(--color-sand-900) 16%, transparent)",
+        "--ui-border-muted": "color-mix(in srgb, var(--color-sand-900) 10%, transparent)",
+        "--ui-border-accented": "color-mix(in srgb, var(--color-sand-900) 32%, transparent)",
+        "--ui-primary": "var(--ui-color-primary-500)",
+        "--ui-secondary": "var(--ui-color-secondary-500)",
+        "--ui-success": "var(--ui-color-success-500)",
+        "--ui-info": "var(--ui-color-info-500)",
+        "--ui-warning": "var(--ui-color-warning-500)",
+        "--ui-error": "var(--ui-color-error-500)",
         "--hd-text-body": "var(--color-sand-800)",
         "--hd-text-label": "var(--color-plum-600)",
         "--hd-bg-surface": "var(--ui-bg)",
         "--hd-bg-card": "var(--ui-bg-elevated)",
-        "--hd-bg-raised": "#FFFDFB",
-        "--hd-bg-code": "var(--ui-bg-elevated)",
+        "--hd-bg-raised": "var(--color-white)",
+        "--hd-bg-code": "var(--hd-bg-raised)",
         "--hd-bg-code-header": "var(--ui-bg-muted)",
         "--hd-bg-inset": "var(--color-sand-200)",
-        "--hd-bg-separator": "var(--ui-bg-accented)",
+        "--hd-bg-separator": "var(--ui-border)",
         "--hd-bg-tinted": "color-mix(in srgb, var(--color-sand-200) 55%, transparent)",
-        "--hd-bg-hover": "var(--color-peach-50)"
+        "--hd-bg-hover": "var(--color-peach-50)",
+        "--hd-signature": "var(--ui-color-primary-400)"
       },
       "dark": {
         "--ui-bg": "var(--color-graphite)",
@@ -278,18 +319,19 @@
         "--ui-bg-inverted": "var(--color-sand-100)",
         "--ui-text": "var(--color-sand-100)",
         "--ui-text-highlighted": "var(--color-sand-50)",
+        "--ui-text-toned": "var(--color-sand-200)",
         "--ui-text-muted": "var(--color-sand-300)",
         "--ui-text-dimmed": "var(--color-sand-400)",
         "--ui-text-inverted": "var(--color-graphite)",
         "--ui-border": "color-mix(in srgb, var(--color-warm-white) 12%, transparent)",
         "--ui-border-muted": "color-mix(in srgb, var(--color-warm-white) 8%, transparent)",
-        "--ui-border-accented": "color-mix(in srgb, var(--color-warm-white) 18%, transparent)",
-        "--ui-primary": "var(--color-coral-400)",
-        "--ui-secondary": "var(--color-petrol-400)",
-        "--ui-success": "var(--color-seafoam-400)",
-        "--ui-info": "var(--color-plum-400)",
-        "--ui-warning": "var(--color-butter-400)",
-        "--ui-error": "var(--color-rose-400)",
+        "--ui-border-accented": "color-mix(in srgb, var(--color-warm-white) 24%, transparent)",
+        "--ui-primary": "var(--ui-color-primary-400)",
+        "--ui-secondary": "var(--ui-color-secondary-400)",
+        "--ui-success": "var(--ui-color-success-400)",
+        "--ui-info": "var(--ui-color-info-400)",
+        "--ui-warning": "var(--ui-color-warning-400)",
+        "--ui-error": "var(--ui-color-error-400)",
         "--hd-text-body": "var(--color-sand-300)",
         "--hd-text-label": "var(--color-plum-300)",
         "--hd-bg-surface": "var(--ui-bg)",
@@ -298,73 +340,12 @@
         "--hd-bg-code": "var(--ui-bg-muted)",
         "--hd-bg-code-header": "var(--ui-bg)",
         "--hd-bg-inset": "var(--color-sand-950)",
-        "--hd-bg-separator": "var(--ui-bg-accented)",
+        "--hd-bg-separator": "var(--ui-border)",
         "--hd-bg-tinted": "color-mix(in srgb, var(--color-sand-800) 25%, transparent)",
         "--hd-bg-hover": "color-mix(in srgb, var(--color-warm-white) 8%, transparent)"
       }
     },
     "ui": {
-      "button": {
-        "defaultVariants": {
-          "color": "primary",
-          "size": "md"
-        },
-        "compoundVariants": [
-          {
-            "color": "primary",
-            "variant": "solid",
-            "class": "bg-inverted text-inverted hover:bg-inverted/90 active:bg-inverted focus-visible:ring-2 focus-visible:ring-primary"
-          },
-          {
-            "color": "neutral",
-            "variant": "outline",
-            "class": "border-default bg-elevated text-highlighted hover:bg-muted"
-          },
-          {
-            "color": "secondary",
-            "variant": "subtle",
-            "class": "bg-muted text-secondary hover:bg-accented"
-          }
-        ]
-      },
-      "badge": {
-        "defaultVariants": {
-          "color": "neutral",
-          "variant": "subtle",
-          "size": "sm"
-        },
-        "slots": {
-          "base": "rounded-full font-medium ring-1 ring-inset"
-        }
-      },
-      "card": {
-        "slots": {
-          "root": "rounded-sm bg-default shadow-none transition-colors",
-          "header": "border-b border-default",
-          "footer": "border-t border-default"
-        }
-      },
-      "pageCard": {
-        "slots": {
-          "root": "rounded-sm bg-default shadow-none transition-colors"
-        },
-        "variants": {
-          "variant": {
-            "outline": {
-              "root": "bg-default ring-default"
-            }
-          }
-        },
-        "compoundVariants": [
-          {
-            "variant": "outline",
-            "to": true,
-            "class": {
-              "root": "hover:bg-muted"
-            }
-          }
-        ]
-      },
       "pageHero": {
         "slots": {
           "container": "py-20 sm:py-24 lg:py-28 gap-10 sm:gap-y-14",
@@ -403,12 +384,6 @@
           "topFooter": "bg-transparent"
         }
       },
-      "pageAnchors": {
-        "slots": {
-          "linkLeading": "bg-muted ring-default text-primary group-hover:bg-primary group-hover:ring-primary group-hover:text-inverted",
-          "link": "hover:text-primary"
-        }
-      },
       "pageHeader": {
         "slots": {
           "root": "relative border-b border-default py-8",
@@ -420,63 +395,6 @@
           "link": "rounded-sm border border-default bg-default transition-colors hover:bg-muted",
           "linkLeading": "bg-muted ring-default group-hover:bg-primary/10 group-hover:ring-primary"
         }
-      },
-      "input": {
-        "slots": {
-          "base": "bg-default text-highlighted ring-default focus-visible:ring-primary"
-        }
-      },
-      "inputDate": {
-        "compoundVariants": [
-          {
-            "variant": "outline",
-            "class": {
-              "segment": "focus:bg-accented focus:text-highlighted"
-            }
-          }
-        ]
-      },
-      "inputTime": {
-        "compoundVariants": [
-          {
-            "variant": "outline",
-            "class": {
-              "segment": "focus:bg-accented focus:text-highlighted"
-            }
-          }
-        ]
-      },
-      "textarea": {
-        "slots": {
-          "base": "min-h-24 resize-y bg-default text-highlighted ring-default focus-visible:ring-primary"
-        }
-      },
-      "select": {
-        "slots": {
-          "base": "bg-default text-highlighted ring-default focus-visible:ring-primary"
-        }
-      },
-      "formField": {
-        "slots": {
-          "label": "text-sm font-medium text-highlighted",
-          "help": "text-xs/5 text-muted",
-          "hint": "font-mono text-xs text-muted"
-        }
-      },
-      "tabs": {
-        "defaultVariants": {
-          "color": "primary",
-          "variant": "link",
-          "size": "md"
-        }
-      },
-      "alert": {
-        "slots": {
-          "root": "rounded-sm border shadow-none"
-        }
-      },
-      "kbd": {
-        "base": "rounded-[3px] border border-default bg-elevated font-mono text-highlighted shadow-none"
       },
       "prose": {
         "pre": {
@@ -494,7 +412,7 @@
         "code": {
           "variants": {
             "color": {
-              "neutral": "border border-default bg-elevated text-highlighted"
+              "neutral": "border border-default bg-muted text-highlighted"
             }
           }
         },
@@ -511,12 +429,22 @@
       },
       "colors": {
         "primary": "coral",
-        "secondary": "petrol",
-        "success": "seafoam",
-        "info": "plum",
+        "secondary": "plum",
+        "success": "meadow",
+        "info": "azure",
         "warning": "butter",
         "error": "rose",
         "neutral": "sand"
+      },
+      "button": {
+        "defaultVariants": {
+          "color": "neutral"
+        }
+      },
+      "tabs": {
+        "defaultVariants": {
+          "variant": "link"
+        }
       }
     }
   }

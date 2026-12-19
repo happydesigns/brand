@@ -1,0 +1,3 @@
+<template>
+  <AppHeaderCenter vertical />
+</template>

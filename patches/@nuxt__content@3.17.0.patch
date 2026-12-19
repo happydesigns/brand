@@ -1,0 +1,45 @@
+diff --git a/dist/runtime/internal/database.server.js b/dist/runtime/internal/database.server.js
+index bc2bf9d..85a1675 100644
+--- a/dist/runtime/internal/database.server.js
++++ b/dist/runtime/internal/database.server.js
+@@ -85,12 +85,14 @@ async function _checkAndImportDatabaseIntegrity(event, collection, integrityVers
+       await waitUntilDatabaseIsReady(db2, collection);
+       return true;
+     }
++  }
++  const dump = await loadDatabaseDump(event, collection).then(decompressSQLDump);
++  if (before?.version) {
+     await db2.exec(`DELETE FROM ${tables.info} WHERE id = ?`, [`checksum_${collection}`]);
+     if (!unchangedStructure) {
+       await db2.exec(`DROP TABLE IF EXISTS ${tables[collection]}`);
+     }
+   }
+-  const dump = await loadDatabaseDump(event, collection).then(decompressSQLDump);
+   const dumpLinesHash = dump.map((row) => row.split(" -- ").pop());
+   let hashesInDb = /* @__PURE__ */ new Set();
+   if (unchangedStructure) {
+@@ -147,10 +149,20 @@ async function waitUntilDatabaseIsReady(db2, collection) {
+   });
+ }
+ async function loadDatabaseDump(event, collection) {
+-  return await fetchDatabase(event, collection, serverFetchContent).catch((e) => {
+-    console.error("Failed to fetch compressed dump", e);
+-    return "";
+-  });
++  const attempts = 10;
++  for (let attempt = 0; attempt < attempts; attempt++) {
++    const dump = await fetchDatabase(event, collection, serverFetchContent).catch((e) => {
++      console.error("Failed to fetch compressed dump", e);
++      return "";
++    });
++    if (typeof dump === "string" && dump.length) {
++      return dump;
++    }
++    if (attempt < attempts - 1) {
++      await new Promise(resolve => setTimeout(resolve, 100));
++    }
++  }
++  throw new Error(`Unable to load compressed content dump for collection "${collection}"`);
+ }
+ function decodePathname(pathname) {
+   return pathname.replace(/%(?:[0-7][\da-f]|[cd][\da-f]%[89ab][\da-f]|e[\da-f](?:%[89ab][\da-f]){2}|f[0-4](?:%[89ab][\da-f]){3})/gi, decode);

@@ -76,6 +76,6 @@ body {
 }
 
 .prose a {
-  text-decoration-color: var(--color-coral-500);
+  text-decoration-color: var(--color-coral-400);
   text-underline-offset: 0.18em;
 }

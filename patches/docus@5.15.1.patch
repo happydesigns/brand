@@ -1,0 +1,86 @@
+diff --git a/app/components/IconMenuToggle.vue b/app/components/IconMenuToggle.vue
+index f447179..341243b 100644
+--- a/app/components/IconMenuToggle.vue
++++ b/app/components/IconMenuToggle.vue
+@@ -26,6 +26,7 @@ const lineClass = 'outline-none origin-center [transform-box:fill-box] transitio
+     color="neutral"
+     class="-me-1.5"
+     square
++    :aria-expanded="props.open"
+     :aria-label="props.open ? t('header.close') : t('header.open')"
+   >
+     <svg
+diff --git a/app/pages/[[lang]]/[...slug].vue b/app/pages/[[lang]]/[...slug].vue
+index dfd7d1e..dab4ba0 100644
+--- a/app/pages/[[lang]]/[...slug].vue
++++ b/app/pages/[[lang]]/[...slug].vue
+@@ -75,6 +75,11 @@ const editLink = computed(() => {
+     v-if="page"
+     :ui="isOpen ? { center: 'lg:col-span-10' } : undefined"
+   >
++    <!-- Stream the mobile bar before the article so it cannot push a painted title down. -->
++    <div v-if="!isOpen" class="lg:hidden">
++      <DocsAsideMobileBar :links="page.body?.toc?.links || []" />
++    </div>
++
+     <UPageHeader
+       :title="page.title"
+       :description="page.description"
+@@ -101,7 +106,7 @@ const editLink = computed(() => {
+         :value="page"
+       />
+ 
+-      <USeparator v-if="github">
++      <div v-if="github?.url" class="mt-8 border-t border-default pt-5">
+         <div
+           class="flex items-center gap-2 text-sm text-muted"
+         >
+@@ -129,7 +134,7 @@ const editLink = computed(() => {
+             </UButton>
+           </template>
+         </div>
+-      </USeparator>
++      </div>
+       <LazyUContentSurround
+         :surround="surround"
+         hydrate-on-visible
+diff --git a/app/components/app/AppHeader.vue b/app/components/app/AppHeader.vue
+--- a/app/components/app/AppHeader.vue
++++ b/app/components/app/AppHeader.vue
+@@ -55,15 +55,12 @@
+         />
+       </template>
+ 
+-      <UContentSearchButton class="lg:hidden" />
+-
+-      <ClientOnly v-if="!forcedColorMode">
+-        <UColorModeButton />
+-
+-        <template #fallback>
+-          <div class="h-8 w-8 animate-pulse bg-neutral-200 dark:bg-neutral-800 rounded-md" />
+-        </template>
+-      </ClientOnly>
++      <UColorModeButton
++        v-if="!forcedColorMode"
++        color="neutral"
++      />
++
++      <UContentSearchButton />
+ 
+       <template v-if="links?.length">
+         <UButton
+diff --git a/app/components/docs/DocsAsideRight.vue b/app/components/docs/DocsAsideRight.vue
+index 558a33a..4bbffc5 100644
+--- a/app/components/docs/DocsAsideRight.vue
++++ b/app/components/docs/DocsAsideRight.vue
+@@ -32,9 +32,6 @@ const contentTocVariants = useUIConfig('contentToc')
+       </template>
+     </UContentToc>
+ 
+-    <LazyDocsAsideMobileBar
+-      v-if="subNavigationMode"
+-      :links="links"
+-    />
++
+   </div>
+ </template>

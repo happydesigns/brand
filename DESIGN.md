@@ -29,9 +29,9 @@ Use Nuxt UI primitives and semantic Tailwind utilities for repeated guide surfac
 
 - Page and panel surfaces use `bg-default`.
 - Section bands use `bg-muted` to create a quieter ground around major framed content.
-- Static content cards and examples use the lighter `bg-elevated` surface. `bg-raised` is reserved for rare focus surfaces and remains a warm off-white rather than pure white.
+- Use `bg-elevated` to distinguish controls from section bands. Raised surfaces such as the active Components tab use white in the light theme.
 - Grid gaps and structural dividers use `bg-accented` with normal `border-default` or `border-muted` rules.
-- Coral, petrol, metadata, and inverted states use semantic utilities such as `text-primary`, `text-secondary`, `text-dimmed`, `bg-inverted`, and `text-inverted`.
+- Coral, Plum, metadata, and inverted states use semantic utilities such as `text-primary`, `text-secondary`, `text-dimmed`, `bg-inverted`, and `text-inverted`.
 
 New landing-page surfaces should first reuse Nuxt UI semantic utilities. Add a custom utility only when Nuxt UI does not provide the needed role.
 
@@ -39,7 +39,7 @@ Static guide cards should not signal interactivity through hover states. Use sur
 
 ## Page Composition
 
-The homepage combines the interactive theme comparison with the brand journey, foundations (palette and typography), identity (logos and voice), applied component examples, and installation. These brand-specific sections remain part of the homepage when shared component catalogs move to Studio. Studio complements this content; three navigation links are not a replacement for it. Shared Components, Landing and Docs scenes belong to id; brand owns the identity applied to them.
+The homepage introduces the brand, links to the three guide chapters, and embeds the Components and Templates showcase. The closing call to action repeats the guide and installation links. ID owns the shared preview scenes.
 
 Customization stays in the same Studio preview. The inspector exposes identity, palettes, typography and a few useful component defaults. Before/after frames share scene, mode and viewport while keeping their styles and interaction state isolated. Original source, local draft and reviewed export are distinct states.
 

@@ -2,7 +2,7 @@
 
 Nuxt UI brand layer for happydesigns: thoughtful design for the modern web.
 
-This package uses native Nuxt UI configuration with happydesigns Tailwind v4 theme tokens, Nuxt UI semantic color mappings, warm brand CSS variables, typography defaults, logos, and brand primitives. The repository also contains the brand guide as a separate consumer of the public layer and the optional `@happydesigns/id/studio` and `@happydesigns/id/guide` helpers.
+This package uses native Nuxt UI configuration with happydesigns Tailwind CSS theme tokens, Nuxt UI semantic color mappings, warm brand CSS variables, typography defaults, logos, and brand primitives. The repository also contains the brand guide as a separate consumer of the public layer and the optional `@happydesigns/id/studio` and `@happydesigns/id/guide` helpers.
 
 ## Brand sources and adapters
 
@@ -16,35 +16,16 @@ The runtime data flow is deliberately one-way:
 brand.studio.json → validation → native app config, asset metadata and CSS
 ```
 
-`app/app.config.ts`, `app/brand.generated.json`, and `app/assets/css/brand.generated.css` are generated from these sources using ID's native runtime generator. Run `pnpm generate:layer` after editing brand data or adapter mappings. Build, dev, and typecheck regenerate them automatically, and `pnpm test` rejects drift. See `ARCHITECTURE.md` for the ownership boundary between this package and `@happydesigns/id`.
+`app/app.config.ts`, `app/brand.generated.json`, and `app/assets/css/brand.generated.css` are generated from these sources using ID's native runtime generator. Development, builds, type checks and packing also generate the standalone logo files, icons and guide ZIP. Only changed files are written. Commit the generated changes with the source. Run `pnpm generate:layer` for a standalone refresh or `pnpm test` to check for drift. See `ARCHITECTURE.md` for the ownership boundary between this package and `@happydesigns/id`.
 
 ## Usage
 
-The Studio host opts into the Course and Booking packages' `/preview` layers.
-The catalog uses stable capability names and keys (`course`, `booking`).
-Course embeds its real `/courses` application. Each capability owns its
-renderer, page navigation and isolated fixtures. ID owns the editor and preview
-protocol, without depending on the capability packages.
+The guide includes the built-in Landing template and registers Docs via
+`docs/app/app.config.ts`. Course and Booking require their own preview layers
+and are covered separately in the compatibility suite.
 
-Studio's product link returns to the Brand homepage; its Docs link opens the
-brand guide. Template cards show the real applications with the current draft
-and color mode, loading only while the template picker is open.
-
-For local development, keep `course` and `booking` as sibling checkouts and
-build Booking with `pnpm --dir ../booking build` before installing this host.
-
-Course uses Comark 0.6 while Docus's assistant still uses Comark 0.4. The
-versioned `@comark/nuxt` patch resolves its component and helper imports from
-the module's own package, so both runtimes can coexist. It adds no global
-alias or version override. Remove the patch once the upstream module resolves
-these imports itself; the Course workspace and Docus browser tests cover this
-integration.
-
-The host also aligns Unhead and its Vue adapter at 3.4.0: Nuxt and Nuxt UI
-otherwise resolve different versions, which Nitro can incompletely trace into
-the production server. The production browser checks cover server startup.
-Run `pnpm test:e2e:production` after `pnpm build` to check the built server,
-including the configured Docs, Course and Booking hosts on desktop and mobile.
+Run `pnpm test:e2e:production` after `pnpm build` to check the built server
+and both configured templates on desktop and mobile.
 `pnpm verify` includes these checks and the isolated package consumer.
 See CONTRIBUTING.md for the test strategy and separate upstream compatibility suite.
 
@@ -52,11 +33,8 @@ See CONTRIBUTING.md for the test strategy and separate upstream compatibility su
 `docs/tsconfig.json`. Lint and application typechecking prepare that directory
 automatically, without reusing a running dev server's generated types.
 
-CI checks out the same packages at pinned commits. For the private Booking
-repository, configure the `HAPPYDESIGNS_BOOKING_TOKEN` Actions secret with
-read-only repository contents access to `happydesigns/booking`. The default
-GitHub token can only read the current private repository. ID is installed from
-the reviewed archive committed under `vendor/`; no ID checkout or token is needed.
+CI installs the locked registry dependencies and applies the patches in
+`pnpm-workspace.yaml`. The guide needs no sibling checkouts or private Booking token.
 
 The repository and package root is the guide-free Nuxt layer. It registers `@nuxt/ui` and native generated app config, while the Docus application in `docs/` extends the root plus `@happydesigns/id/studio` and `@happydesigns/id/guide` and acts as its reference consumer. Downstream applications extend only `@happydesigns/brand`; they do not need id or Docus at runtime.
 
@@ -83,14 +61,14 @@ The layer no longer registers CSS automatically. Existing consumers must add thi
 
 ## Color Roles
 
-- `coral` is the signature accent and logo dot. Canonical value: `#F28564`.
-- `graphite` is the premium text and filled-control color. Canonical value: `#242423`.
-- `warm-white` is the default page ground. Canonical value: `#FAF7F2`.
-- `peach` is atmosphere and logo-field color. Canonical value: `#FFE4D4`.
-- `petrol` is the technical counterweight for developer, module, and system signals.
+- `coral` is the signature accent and logo dot.
+- `graphite` is the premium text and filled-control color.
+- `warm-white` is the light ink on Graphite.
+- `peach` is atmosphere and logo-field color.
+- `plum` is the secondary accent for supporting actions and labels.
 - `butter` is a soft warning color.
-- `plum` is quiet informational color.
-- `seafoam` is constructive success and sustainability color.
+- `azure` is the informational color.
+- `meadow` is the success color.
 - `sand` is the warm neutral scale for borders, muted surfaces, and secondary UI.
 - `rose` is restrained destructive and error color.
 
@@ -104,15 +82,15 @@ The layer configures Nuxt UI semantic colors:
 
 ```ts
 primary: 'coral'
-secondary: 'petrol'
-success: 'seafoam'
-info: 'plum'
+secondary: 'plum'
+success: 'meadow'
+info: 'azure'
 warning: 'butter'
 error: 'rose'
 neutral: 'sand'
 ```
 
-It also adds light-touch defaults for buttons, badges, cards, inputs, textarea, select, tabs, alerts, and keyboard hints.
+Buttons default to neutral and tabs default to the link variant.
 
 ## Typography
 
@@ -154,7 +132,7 @@ pnpm dev
 pnpm verify
 ```
 
-The owned browser suite checks the production guide on desktop and mobile: installation, navigation, the local theme reveal, color mode, long content and configured integrations. Accessibility checks reject new node-level findings; three documented Docus findings remain. Run `pnpm test:visual` for review screenshots and `pnpm test:compatibility` before upstream upgrades. See CONTRIBUTING.md for ownership and limitations.
+The owned browser suite checks the production guide on desktop and mobile: installation, navigation, the theme picker, color mode, long content and configured integrations. Accessibility checks reject new node-level findings; the expected violation list is empty. Run `pnpm test:visual` for review screenshots and `pnpm test:compatibility` before upstream upgrades. See CONTRIBUTING.md for ownership and limitations.
 
 `pnpm verify:consumer` packs the public layer and installs it in a fresh temporary Nuxt UI application outside workspace overrides. It checks the production build, light/dark rendering, public assets and consumer app-config precedence without ID or Docus. Screenshots and the temporary application path are recorded under `.tmp/consumer/` for inspection.
 
@@ -162,46 +140,12 @@ The owned browser suite checks the production guide on desktop and mobile: insta
 
 Open `/studio?browse=true` for Components and Templates. Customize opens Brand, Palette, Typography and Appearance. Compare the draft with the applied brand, then use Changes to review it. In local development, Apply updates the connected `src/brand/brand.studio.json` after a revision check and regenerates the derived files. On the public site, download the source and run `pnpm generate:layer` after applying it in your checkout. New client brands start from New brand in the project menu.
 
-The short guide keeps palette meaning, typography, logos and voice. Nuxt UI owns the component API documentation. Legacy component-family URLs redirect to the shared preview. `/use` explains installation and the source workflow.
+The short guide keeps palette meaning, typography, logos and voice. Nuxt UI owns the component API documentation. Legacy component-family URLs redirect to the shared preview. The [Installation chapter](docs/content/docs/01.guide/08.installation.md) at `/docs/guide/installation` explains how to add the layer to a Nuxt UI project.
 
-## Capability template previews
+## Template previews
 
-The docs host opts into `@happydesigns/course-nuxt/preview`. Its real `/courses`
-catalog, course and lesson routes, shared layout and Markdown content live in
-**course**. The Course playground and Studio render those same pages. There is
-no separate Academy implementation.
-The public brand layer does not extend Course; this dependency belongs only to the
-docs application. Selecting Course in Studio previews the brand in the full application;
-it does not add Course to an exported brand project.
-
-For this unpublished integration, keep `course` and `brand` as sibling
-checkouts. Run `pnpm --dir ../course --filter @happydesigns/course build`, then
-`pnpm install` here. Local file dependencies and the workspace core override model
-the package boundaries without publishing experimental versions. Refresh the local
-file package installation after changing a sibling package. Stop the Brand dev
-server, run `pnpm install --frozen-lockfile --ignore-scripts` in this repository,
-then restart `pnpm dev`. Existing files can reflect sibling edits through pnpm's
-hard links while newly added files are still missing from the installed package;
-refreshing the installation restores a consistent package file set. If a sibling's
-dependencies changed, use `pnpm install` and review the resulting lockfile changes.
-Rebuild the Course core or Booking first when their compiled output changed.
-Replace these local references with reviewed published versions together when
-releasing this pilot.
-
-The host pins one Nuxt Content version for Docus and Course. The existing database
-startup patch is retained for that version. ID's route-preview protocol opens
-`/courses` on selection and synchronizes course navigation between comparison
-frames. Each Studio frame keeps learner state in memory; normal Course visits
-retain browser persistence. The catalog, lessons, checkpoints and code workspace
-use the same components and content in both contexts.
-The host shell takes precedence over capability layers: keep Docus before the
-optional preview in the extends array. Otherwise an inherited foundation app shell
-can replace Docus navigation, metadata and footer.
-
-## Studio project downloads
-
-ID's authoring dependency is pinned to `vendor/id-0.2.0-457a2307249b.tgz`, built from commit `a2f4ca4`. Its SHA-256 is `457a2307249b9b706fb43112e9a64917395aaed676446e50aaac5be3433f4904`. `pnpm prepare:studio` validates the archive and copies it to the content-addressed `/studio-packages/id-0.2.0-457a2307249b.tgz` URL used by Studio exports. Updating ID means reviewing a new archive, updating the dependency, checksum and URL together, and rerunning validation. No live sibling checkout is consulted.
-
-The archive is bundled into Studio project ZIPs so recipients can install and build without sibling repositories. The public copy is ignored by Git. Neither `vendor/` nor the guide is part of the published Brand runtime layer.
+The default guide registers Landing and Docs. Course and Booking scenarios in
+`tests/compatibility` require a separate host that registers those preview layers.
+Checking out the repositories alone does not register them.
 
 The Docs template renders the actual Docus guide routes. Its header, search, page layout and navigation come from Docus; only the logo config, Studio shortcut and copyright slot are brand-specific. The same content works in the guide and the isolated Studio frame.

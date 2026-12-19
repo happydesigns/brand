@@ -109,7 +109,7 @@ If tests are not practical for a change, note the reason in the pull request or 
 
 ### Test strategy and ownership
 
-The structure follows [Nuxt's testing guidance](https://nuxt.com/docs/4.x/getting-started/testing): keep plain Node tests separate from application tests. Browser checks follow [Playwright's behavior-first guidance](https://playwright.dev/docs/best-practices). This is our application of those recommendations, not an official Nuxt test policy.
+The structure follows [Nuxt's testing guidance](https://nuxt.com/docs/getting-started/testing): keep plain Node tests separate from application tests. Browser checks follow [Playwright's behavior-first guidance](https://playwright.dev/docs/best-practices). This is our application of those recommendations, not an official Nuxt test policy.
 
 | Suite | Responsibility | When |
 | --- | --- | --- |
@@ -136,19 +136,29 @@ Nuxt runtime component tests are not needed for the current data adapters. Add `
 - Keep visual review artifacts out of Git. `test:visual` captures images; a passing capture is not a passed human visual review.
 - No coverage-percentage target: add a test only when it catches a concrete contract failure. Avoid duplicate assertions of framework behavior.
 
-Installation tabs use native Nuxt UI with SSR. ID 0.2 preserves the Vue hook registration needed for stable hydration IDs. Keep the strict ARIA audit; do not suppress the rule. Syntax examples use GitHub light/dark highlighting for readable contrast.
+Installation tabs use native Nuxt UI with SSR. ID preserves the Vue hook registration needed for stable hydration IDs. Keep the strict ARIA audit; do not suppress the rule. Syntax examples use GitHub light/dark highlighting for readable contrast.
 
 #### Accessibility debt
 
 The owned suite runs axe for WCAG 2 A/AA, 2.1 AA and 2.2 AA on the homepage, overview and colors in both themes and viewport projects. It also checks the local reveal keyboard behavior and responsive table reachability. This does not certify WCAG conformance; screen-reader, focus-order and broader interaction review remain manual.
 
-Docus 5.12.3 has three inspected upstream findings. `tests/e2e/accessibility.spec.ts` permits only their specific nodes/rules, capped at one each per page, and reports them as annotations alongside the full axe result:
+Unit tests check normal text at 4.5:1 on Page, Section, Elevated and Raised,
+plus the inverted text pair on solid neutral buttons. The semantic examples
+use neutral text and colored icons on Page. Their icon target is 3:1.
+A palette stop alone cannot tell us whether it will be used for small text,
+a graphic, or a background. Test each additional pairing where it is used.
+See [text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
 
-- `IconMenuToggle`: mobile header button lacks an accessible name (`button-name`).
-- `DocsPageHeaderLinks`: copy dropdown trigger lacks an accessible name (`button-name`).
-- Docs page repository actions: focusable links inside `USeparator` (`nested-interactive`).
-
-No contrast, form-label or ARIA-reference rules are suppressed. Recheck these exceptions on each Docus upgrade; remove each once fixed. Do not broaden a selector or raise a cap without reviewing the actual new finding. Fixing these shared components belongs upstream; copying Docus pages into this brand just to silence the audit would create a second maintenance problem.
+The light homepage has two reviewed contrast findings. The Visitors (+10%)
+and dashboard (+12.5%) badges preserve Nuxt UI's subtle treatment at 4.07:1
+for 10px text. They fall short of WCAG AA. The accessibility artifact retains
+the full axe results and marks these findings as reviewed without a recurring
+warning. All other findings fail CI, including duplicates or a change to the
+reviewed rendering that still fails axe. Remove a matching entry from
+`tests/e2e/reviewed-contrast.ts` when the badge meets the target.
+Check the full report when upgrading Docus and keep the mobile menu and page
+actions keyboard accessible.
 
 ## Commits
 

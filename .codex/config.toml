@@ -1,0 +1,6 @@
+# Use the official HTTP endpoints with server-side tool discovery.
+[mcp_servers.nuxt]
+url = "https://nuxt.com/mcp"
+
+[mcp_servers.nuxt-ui]
+url = "https://ui.nuxt.com/mcp"

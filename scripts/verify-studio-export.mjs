@@ -25,10 +25,16 @@ while (offset + 30 <= zip.length && zip.readUInt32LE(offset) === 0x04034b50) {
 }
 const withGuide = existsSync(join(root, 'playground/content/docs/1.introduction.md'))
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-if (manifest.devDependencies['@happydesigns/id'] !== 'file:./vendor/id.tgz') throw new Error('Export did not bundle id')
-if (!readFileSync(join(root, 'vendor/id.tgz')).equals(readFileSync(join(root, 'playground/public/studio-packages/id.tgz')))) throw new Error('Re-export package differs from the installed package')
+const id = manifest.devDependencies['@happydesigns/id']
+const bundled = id === 'file:./vendor/id.tgz'
+if (bundled) {
+  if (!readFileSync(join(root, 'vendor/id.tgz')).equals(readFileSync(join(root, 'playground/public/studio-packages/id.tgz')))) throw new Error('Re-export package differs from the installed package')
+} else {
+  const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).devDependencies['@happydesigns/id']
+  if (id !== version && id !== '^' + version) throw new Error('Unexpected ID registry dependency')
+}
 for (const [name, specifier] of Object.entries({ ...manifest.dependencies, ...manifest.devDependencies })) {
-  if (name !== '@happydesigns/id' && /^(file:|link:|workspace:)/.test(specifier)) throw new Error('Unexpected local dependency')
+  if (!(bundled && name === '@happydesigns/id') && /^(file:|link:|workspace:)/.test(specifier)) throw new Error('Unexpected local dependency')
 }
 mkdirSync('.output', { recursive: true })
 const report = { directory: root, archive: resolve(archive), installed: false, built: false, rendered: false }

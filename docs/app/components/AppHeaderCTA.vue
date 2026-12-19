@@ -1,11 +1,16 @@
 <script setup lang="ts">
-const route = useRoute()
+const { id } = useAppConfig()
 </script>
 
 <template>
-  <IdStudioLink
-    v-if="!route.query.idPreview"
-    label=""
-    aria-label="Open Brand Studio"
+  <UButton
+    :to="id.guide.repository"
+    target="_blank"
+    rel="noopener noreferrer"
+    color="neutral"
+    variant="ghost"
+    icon="i-simple-icons-github"
+    aria-label="happydesigns brand repository on GitHub"
+    title="View repository on GitHub"
   />
 </template>
