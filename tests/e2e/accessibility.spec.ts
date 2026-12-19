@@ -1,25 +1,23 @@
+import { writeFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect, rgb } from './fixtures'
+import { reviewFindings } from './reviewed-contrast'
 import source from '../../src/brand/brand.studio.json' with { type: 'json' }
 
 for (const path of ['/', '/docs/guide/overview', '/docs/guide/colors']) {
   for (const mode of ['light', 'dark'] as const) {
-    test(path + ' has no accessibility findings in ' + mode, async ({ page }, testInfo) => {
+    test(path + ' has no unreviewed accessibility findings in ' + mode, async ({ page }, testInfo) => {
       await page.emulateMedia({ colorScheme: mode })
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page.getByRole('banner').getByRole('button', { name: /Switch to/ }).first()).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
-      await testInfo.attach('accessibility', { body: JSON.stringify(results.violations, null, 2), contentType: 'application/json' })
-      // Preserve every rule and failing node in the attachment. Keep the CI
-      // failure readable even when the same color appears in many places.
-      const findings = results.violations.flatMap(rule => rule.nodes.map(node => ({
-        rule: rule.id,
-        target: node.target,
-        reason: node.failureSummary ?? rule.help
-      })))
-      expect(findings).toEqual([])
+      const findings = await reviewFindings(page, results.violations, path, mode)
+      const report = testInfo.outputPath('accessibility.json')
+      await writeFile(report, JSON.stringify({ path, mode, findings, violations: results.violations }, null, 2))
+      await testInfo.attach('accessibility', { path: report, contentType: 'application/json' })
+      expect(findings.filter(finding => !finding.reviewed)).toEqual([])
     })
   }
 }

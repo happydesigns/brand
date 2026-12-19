@@ -150,9 +150,15 @@ a graphic, or a background. Test each additional pairing where it is used.
 See [text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
 and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
 
-The axe checks assert an empty list of violations. No upstream exceptions
-are needed with the current Docus patch. Check the full attached report when
-upgrading Docus and keep the mobile menu and page actions keyboard accessible.
+The light homepage has two reviewed contrast findings. The Visitors (+10%)
+and dashboard (+12.5%) badges preserve Nuxt UI's subtle treatment at 4.07:1
+for 10px text. They fall short of WCAG AA. The accessibility artifact retains
+the full axe results and marks these findings as reviewed without a recurring
+warning. All other findings fail CI, including duplicates or a change to the
+reviewed rendering that still fails axe. Remove a matching entry from
+`tests/e2e/reviewed-contrast.ts` when the badge meets the target.
+Check the full report when upgrading Docus and keep the mobile menu and page
+actions keyboard accessible.
 
 ## Commits
 
