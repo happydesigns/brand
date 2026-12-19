@@ -10,7 +10,6 @@ import { chromium, expect } from '@playwright/test'
 if (!process.env.npm_execpath) throw new Error('Run pnpm verify:consumer')
 const repository = resolve(import.meta.dirname, '..')
 const source = JSON.parse(readFileSync(join(repository, 'src/brand/brand.studio.json'), 'utf8'))
-const surfaces = { light: source.brand.colors.warmWhite, dark: source.brand.colors.graphite }
 const root = mkdtempSync(join(tmpdir(), 'brand-consumer-'))
 const artifacts = join(repository, '.tmp', 'consumer')
 mkdirSync(artifacts, { recursive: true })
@@ -96,7 +95,7 @@ try {
       const expected = getComputedStyle(sample).backgroundColor
       sample.remove()
       return getComputedStyle(el).backgroundColor === expected
-    }, surfaces[mode]), { message: 'The rendered surface follows the brand source' }).toBe(true)
+    }, source.theme.cssVariables[mode]['--ui-bg']), { message: `The rendered ${mode} surface follows --ui-bg` }).toBe(true)
   }
   await checkSurface('light')
   await expect.poll(async () => {
