@@ -757,8 +757,8 @@ test('Dune selection follows the host and keeps signature coral separate from UI
     await expect(page.locator('h1 span').first()).toHaveCSS('color', signature)
     await expect(page.locator('footer a span[class*=ink]').first()).toHaveCSS('color', signature)
     await expect(page.locator('#action [data-selected]').first()).toHaveCSS('background-color', primary)
-    await expect.poll(() => page.locator('#action [style*=conic-gradient]').first()
-      .evaluate(el => getComputedStyle(el).backgroundImage)).toContain(primary)
+    const goal = page.locator('#action').getByRole('img', { name: 'Investment goal progress' })
+    await expect(goal.locator('path').first()).toHaveCSS('fill', primary)
   }
 })
 
