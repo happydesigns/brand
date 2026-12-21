@@ -2,11 +2,15 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createStudioRuntimeFiles, parseStudioDocument } from '@happydesigns/id/studio/core'
+import { createLogoFiles } from './brand-logos.ts'
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-export function createBrandLayerFiles() {
-  const document = parseStudioDocument(readFileSync(resolve(rootDir, 'src/brand/brand.studio.json'), 'utf8'))
+export function readBrandDocument() {
+  return parseStudioDocument(readFileSync(resolve(rootDir, 'src/brand/brand.studio.json'), 'utf8'))
+}
+
+export function createBrandLayerFiles(document = readBrandDocument()) {
   const { brand: happydesignsBrand, theme: happydesignsBrandTheme } = document
   const runtime = createStudioRuntimeFiles(document, { styles: 'fragment' })
   const happydesignsRuntimeAssets = happydesignsBrand.assets
@@ -22,9 +26,11 @@ export function createBrandLayerFiles() {
 }
 
 export function writeBrandLayer() {
-  for (const [relativePath, contents] of Object.entries(createBrandLayerFiles())) {
+  const document = readBrandDocument()
+  const files = { ...createBrandLayerFiles(document), ...createLogoFiles(document) }
+  for (const [relativePath, contents] of Object.entries(files)) {
     const output = resolve(rootDir, relativePath)
     mkdirSync(dirname(output), { recursive: true })
-    if (!existsSync(output) || readFileSync(output, 'utf8') !== contents) writeFileSync(output, contents, 'utf8')
+    if (!existsSync(output) || !readFileSync(output).equals(Buffer.from(contents))) writeFileSync(output, contents)
   }
 }

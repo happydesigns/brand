@@ -1,14 +1,3 @@
-/* Guide-only layout adjustment; consumer applications own their page layout. */
-@media (min-width: 1024px) and (max-width: 1439px) {
-  .docs-layout > [data-slot='root'] > [data-slot='center'] > [data-slot='root'] > [data-slot='right'] {
-    display: none;
-  }
-
-  .docs-layout > [data-slot='root'] > [data-slot='center'] > [data-slot='root'] > [data-slot='center'] {
-    grid-column: span 10 / span 10;
-  }
-}
-
 .nuxt-ui-default-demo {
   --ui-primary: oklch(62.3% 0.214 259.815);
   --ui-bg: white;
@@ -92,7 +81,7 @@
   height: 1.25rem;
   vertical-align: middle;
   border: 1px solid color-mix(in srgb, var(--chip) 68%, var(--ui-text) 32%);
-  border-radius: 3px;
+  border-radius: calc(var(--ui-radius) * 0.75);
   background: var(--chip);
 }
 
@@ -193,4 +182,265 @@
   border: 1px solid var(--ui-border-muted);
   background: var(--ui-bg-elevated);
   color: var(--ui-text-muted);
+}
+
+/* Bricolage has a 930-unit ascent and 270-unit descent per 1000.
+   Use actual bold metrics while the variable face loads. */
+@font-face {
+  font-family: 'Guide title fallback';
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');
+  font-weight: 700;
+  ascent-override: 93%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+
+.guide-page-title {
+  font-family: var(--font-display, var(--font-sans));
+}
+
+html:not([data-home-preview]) .guide-page-title {
+  font-family: 'Bricolage Grotesque', 'Guide title fallback', system-ui, sans-serif;
+}
+
+/* Only the Studio host wordmark has this ratio. Studio controls its height. */
+@scope (.studio-shell) {
+  .studio-product-wordmark {
+    aspect-ratio: 338 / 58;
+  }
+}
+
+/* Reserve the filled tab for the current view. Hover changes the
+   foreground and the launcher edge without dimming the surface. */
+.guide-showcase .showcase-toolbar {
+  flex-wrap: nowrap;
+}
+
+.guide-showcase .showcase-toolbar > :is(button, a, .showcase-picker) {
+  box-shadow: inset 0 0 0 1px var(--guide-workbench-border);
+}
+
+.guide-showcase .showcase-toolbar > :is(button, a) {
+  background: var(--guide-preview);
+
+  &:is(:hover, :active, [data-state="open"]) {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--guide-workbench-border) 75%, var(--ui-text-highlighted));
+  }
+}
+
+.guide-showcase .showcase-toolbar .studio-scene-trigger[aria-pressed="false"]:is(:hover, :active, [data-state="open"]) {
+  background: transparent;
+  color: var(--ui-text-highlighted);
+}
+
+.guide-showcase .showcase-toolbar :is(button, a):is(:hover, :active, [data-state="open"]):not([aria-pressed="true"]) > [data-slot="leadingIcon"] {
+  color: var(--ui-primary);
+}
+
+.guide-showcase .showcase-toolbar .showcase-picker {
+  background: var(--guide-tabs, var(--guide-preview));
+  min-width: 0;
+  flex: 0 1 17rem;
+}
+
+.guide-showcase .showcase-shell .showcase-toolbar .showcase-picker .studio-scene-trigger[aria-pressed="true"] {
+  background: var(--guide-active-tab, var(--guide-selection, var(--ui-bg-accented)));
+  box-shadow: inset 0 0 0 1px var(--guide-tab-edge, transparent);
+  color: var(--ui-text-highlighted);
+}
+
+.guide-showcase .showcase-shell:not(.showcase-expanded) [data-showcase-components] {
+  background: var(--guide-preview, var(--ui-bg-muted));
+}
+
+/* Allow even a 320px phone to fit the full issue title. */
+@media (width < 22rem) {
+  .guide-showcase [data-showcase-components] {
+    padding-inline: 0.5rem;
+  }
+}
+@media (40rem <= width < 48rem) {
+  .guide-showcase [data-showcase-components] {
+    padding-inline: 1rem;
+  }
+}
+
+/* The first two-column layout has narrower cards than many phones.
+   Adapt to each example independently of the page breakpoint. */
+.guide-showcase :is([data-example="input"], [data-example="invite-team"], [data-example="report-bug"]) {
+  container: example / inline-size;
+}
+
+.guide-showcase [data-example="input"] input:has(~ [data-slot="trailing"]) {
+  padding-inline-end: 4.25rem;
+}
+
+@container example (width < 318px) {
+  [data-example="input"] [data-slot="trailing"] {
+    display: none;
+  }
+
+  .guide-showcase [data-example="input"] input:has(~ [data-slot="trailing"]) {
+    padding-inline-end: 0.625rem;
+  }
+
+  [data-example="invite-team"] .flex:has(> [role="combobox"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    & + & {
+      margin-top: 1rem;
+    }
+
+    & > [role="combobox"] {
+      width: 100%;
+    }
+  }
+
+  [data-example="report-bug"] .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Keep the small desktop controls at every width. Only the space
+   between the controls and around their labels needs to shrink. */
+.guide-showcase .showcase-shell > .showcase-toolbar .showcase-picker {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  & .studio-scene-trigger {
+    justify-content: center;
+    min-height: 1.75rem;
+    padding-inline: 0.625rem;
+  }
+}
+
+/* Match StudioTemplatePicker's compact breakpoint. */
+@media (max-width: 700px) {
+  .guide-showcase .showcase-shell:not(.showcase-expanded) > .showcase-toolbar {
+    gap: 0.5rem;
+
+    & .components-label {
+      display: inline;
+    }
+
+    & .studio-scene-trigger {
+      gap: 0.25rem;
+      padding-inline: 0.25rem;
+    }
+  }
+}
+
+.guide-showcase .studio-scene-trigger:focus-visible {
+  outline-color: var(--ui-primary);
+}
+
+/* Studio's neutral role also owns the focus selection and the home demo. */
+html:not([data-guide-sand="true"]) ::selection {
+  color: HighlightText;
+  background: Highlight;
+}
+
+html:not([data-guide-sand="true"]) .guide-showcase {
+  --guide-selection: var(--ui-bg-accented);
+  --guide-preview: var(--ui-bg);
+}
+
+/* Nuxt UI dark neutrals use the same shade for muted and border.
+   Borders drawn on the muted workbench need the next semantic step. */
+html.dark:not([data-guide-sand="true"]) {
+  --guide-workbench-border: var(--ui-border-accented);
+  --guide-footer-bg: var(--ui-bg);
+}
+
+/* The guide's extra roles normally reference Sand and Plum. Resolve
+   them from the active neutral when previewing another palette. */
+html:not([data-guide-sand="true"]) body {
+  --hd-text-body: var(--ui-text);
+  --hd-text-label: var(--ui-text-muted);
+  --hd-bg-raised: var(--ui-bg-elevated);
+  --hd-bg-inset: var(--ui-bg-muted);
+  --hd-bg-tinted: var(--ui-bg-muted);
+  --hd-bg-hover: var(--ui-bg-accented);
+}
+
+html[data-home-preview] .prose a {
+  text-decoration-color: var(--guide-dot);
+}
+
+html[data-home-preview] [data-contrast-pair] {
+  border-radius: calc(var(--ui-radius) * 0.75);
+}
+
+/* At desktop widths the controls sit alongside the copyright. Only
+   stacked footers need space below the text for the floating picker. */
+html[data-guide-controls] .guide-footer-end {
+  @media (width >= 64rem) {
+    padding-block: 1.5rem;
+  }
+
+  @media (width < 64rem) {
+    padding-bottom: calc(var(--guide-controls-bottom) + 3.5rem);
+  }
+}
+
+/* Bare illustrations use the middle of the primary ramp in both modes.
+   Text and interactive states keep Nuxt UI's mode-specific primary. */
+:root {
+  --guide-workbench-border: var(--ui-border);
+  --guide-accent: var(--ui-color-primary-500);
+  --guide-dot: var(--guide-accent);
+  --guide-tint: var(--ui-color-primary-100);
+  --guide-on-ink: var(--ui-color-primary-400);
+  --guide-label: var(--ui-text-muted);
+  --guide-paper: var(--ui-color-neutral-50);
+  --guide-ink: var(--ui-color-neutral-900);
+  --guide-identity: var(--guide-ink);
+  --guide-controls-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+:root.dark {
+  --guide-identity: var(--ui-bg-accented);
+  --guide-dot: var(--guide-on-ink);
+}
+
+:root[data-guide-sand="true"] {
+  --guide-tabs: var(--ui-bg-muted);
+  --guide-active-tab: var(--color-white);
+  --guide-tab-edge: var(--ui-border);
+  --guide-paper: var(--color-warm-white);
+  --guide-ink: var(--color-graphite);
+}
+
+:root.dark[data-guide-sand="true"] {
+  --guide-tabs: var(--ui-bg-elevated);
+  --guide-active-tab: var(--ui-bg-accented);
+  --guide-tab-edge: transparent;
+  --guide-identity: var(--hd-bg-raised);
+}
+
+:root[data-guide-coral="true"] {
+  --guide-accent: var(--hd-signature, var(--ui-color-primary-500));
+  --guide-tint: var(--color-peach-200);
+  --guide-on-ink: var(--guide-accent);
+}
+
+:root[data-guide-coral="true"][data-guide-sand="true"] {
+  --guide-label: var(--hd-text-label);
+}
+
+html[data-home-preview] ::selection {
+  background: var(--guide-tint);
+  color: var(--guide-ink);
+}
+
+/* Preserve both icons and labels on small phones by reclaiming the
+   gaps around the controls, without resizing their hit targets. */
+@media (width < 23rem) {
+  .guide-showcase .showcase-shell:not(.showcase-expanded) > .showcase-toolbar {
+    gap: 0.25rem;
+
+    & .studio-scene-trigger {
+      gap: 0.125rem;
+      padding-inline: 0.125rem;
+    }
+  }
 }

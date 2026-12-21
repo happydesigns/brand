@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import symbol from '../../assets/logos/happydesigns-symbol.svg'
-
 const props = withDefaults(defineProps<{
   tile?: boolean
   size?: 'sm' | 'md' | 'lg'
@@ -26,11 +24,11 @@ const monoClass = computed(() => props.mode === 'mono' && 'grayscale')
     :class="sizeClass"
     aria-hidden="true"
   >
-    <img
-      :src="symbol"
-      alt=""
+    <HDMark
+      variant="symbol"
+      mode="light"
       class="size-full"
       :class="monoClass"
-    >
+    />
   </span>
 </template>

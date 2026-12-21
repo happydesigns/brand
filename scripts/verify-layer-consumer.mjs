@@ -10,7 +10,6 @@ import { chromium, expect } from '@playwright/test'
 if (!process.env.npm_execpath) throw new Error('Run pnpm verify:consumer')
 const repository = resolve(import.meta.dirname, '..')
 const source = JSON.parse(readFileSync(join(repository, 'src/brand/brand.studio.json'), 'utf8'))
-const surfaces = { light: source.brand.colors.warmWhite, dark: source.brand.colors.graphite }
 const root = mkdtempSync(join(tmpdir(), 'brand-consumer-'))
 const artifacts = join(repository, '.tmp', 'consumer')
 mkdirSync(artifacts, { recursive: true })
@@ -28,9 +27,18 @@ function file(path, text) {
 run(['pack', '--pack-destination', root], repository)
 const archive = readdirSync(root).find(name => name.endsWith('.tgz'))
 assert.ok(archive)
+// Exercise exactly the versions resolved by this checkout's lockfile.
+function installedVersion(name) {
+  return JSON.parse(readFileSync(join(repository, 'node_modules', name, 'package.json'), 'utf8')).version
+}
 file('package.json', JSON.stringify({
   name: 'brand-consumer-check', private: true, type: 'module',
-  dependencies: { '@happydesigns/brand': `file:./${archive}`, 'nuxt': '4.5.2', '@nuxt/ui': '4.11.1', 'tailwindcss': '4.3.3' }
+  dependencies: {
+    '@happydesigns/brand': `file:./${archive}`,
+    'nuxt': installedVersion('nuxt'),
+    '@nuxt/ui': installedVersion('@nuxt/ui'),
+    'tailwindcss': installedVersion('tailwindcss')
+  }
 }, null, 2))
 file('nuxt.config.ts', `export default defineNuxtConfig({
   extends: ['@happydesigns/brand'], css: ['~/assets/css/main.css'],
@@ -87,7 +95,7 @@ try {
       const expected = getComputedStyle(sample).backgroundColor
       sample.remove()
       return getComputedStyle(el).backgroundColor === expected
-    }, surfaces[mode]), { message: 'The rendered surface follows the brand source' }).toBe(true)
+    }, source.theme.cssVariables[mode]['--ui-bg']), { message: `The rendered ${mode} surface follows --ui-bg` }).toBe(true)
   }
   await checkSurface('light')
   await expect.poll(async () => {
@@ -97,13 +105,10 @@ try {
   }, { message: 'The consumer xl default renders larger than an explicit sm control' }).toBe(true)
   const logo = page.getByRole('img', { name: 'happydesigns' })
   await expect(logo).toBeVisible()
-  await expect(logo.locator('img:visible')).toHaveCount(1)
-  for (const image of await logo.locator('img:visible').all()) {
-    expect(await image.evaluate(async (el) => {
-      await el.decode()
-      return el.naturalWidth
-    })).toBeGreaterThan(0)
-  }
+  const mark = logo.locator('svg[data-hd-mark]')
+  await expect(mark).toHaveCount(1)
+  await expect(mark).toBeVisible()
+  expect(await mark.locator('path').count()).toBeGreaterThan(0)
   assert.equal((await fetch(`${url}/favicon.svg`)).status, 200)
   await page.screenshot({ path: join(artifacts, 'light.png') })
   await page.getByRole('button', { name: /Switch to dark mode/ }).click()

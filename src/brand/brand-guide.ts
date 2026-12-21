@@ -87,14 +87,14 @@ export const brandGuide = {
     }
   ]),
   colors: [
-    { name: 'Warm White', token: 'warmWhite', hex: happydesignsBrand.colors.warmWhite, role: 'Page background', usage: 'Use for primary surfaces and calm editorial space.' },
-    { name: 'Graphite', token: 'graphite', hex: happydesignsBrand.colors.graphite, role: 'Text and premium fills', usage: 'Use for primary text, high-emphasis panels, and dark mode base.' },
-    { name: 'Coral', token: 'coral', hex: happydesignsBrand.colors.coral[500], role: 'Signature accent', usage: 'Use sparingly for action emphasis, focus, and brand punctuation.' },
-    { name: 'Peach', token: 'peach', hex: happydesignsBrand.colors.peach[200], role: 'Logo field and atmosphere', usage: 'Use for warm fields, gentle section contrast, and identity moments.' },
-    { name: 'Petrol', token: 'petrol', hex: happydesignsBrand.colors.petrol[500], role: 'Technical counterweight', usage: 'Use for secondary actions, diagrams, and analytical context.' },
+    { name: 'Warm White', token: 'warmWhite', hex: happydesignsBrand.colors.warmWhite, role: 'Light ink on Graphite', usage: 'Use for reversed text on dark fills in light mode.' },
+    { name: 'Graphite', token: 'graphite', hex: happydesignsBrand.colors.graphite, role: 'Text and dark fills', usage: 'Use for primary text, high-emphasis panels, and dark mode base.' },
+    { name: 'Coral', token: 'coral', hex: happydesignsBrand.colors.coral[400], role: 'Signature accent', usage: 'Use sparingly for action emphasis, focus, and brand punctuation.' },
+    { name: 'Peach', token: 'peach', hex: happydesignsBrand.colors.peach[200], role: 'Logo and illustration', usage: 'Use for warm fields, gentle section contrast, and identity moments.' },
+    { name: 'Plum', token: 'plum', hex: happydesignsBrand.colors.plum[500], role: 'Secondary accent', usage: 'Use for secondary actions and supporting details.' },
     { name: 'Butter', token: 'butter', hex: happydesignsBrand.colors.butter[500], role: 'Soft warning', usage: 'Use for caution states that should not feel alarming.' },
-    { name: 'Plum', token: 'plum', hex: happydesignsBrand.colors.plum[500], role: 'Quiet information', usage: 'Use for labels, metadata, and non-primary informational moments.' },
-    { name: 'Seafoam', token: 'seafoam', hex: happydesignsBrand.colors.seafoam[500], role: 'Constructive success', usage: 'Use for confirmations, progress, and positive validation.' },
+    { name: 'Azure', token: 'azure', hex: happydesignsBrand.colors.azure[500], role: 'Quiet information', usage: 'Use for labels, metadata, and non-primary informational moments.' },
+    { name: 'Meadow', token: 'meadow', hex: happydesignsBrand.colors.meadow[500], role: 'Constructive success', usage: 'Use for confirmations, progress, and positive validation.' },
     { name: 'Sand', token: 'sand', hex: happydesignsBrand.colors.sand[200], role: 'Lines and muted surfaces', usage: 'Use for borders, dividers, subdued panels, and secondary backgrounds.' },
     { name: 'Rose', token: 'rose', hex: happydesignsBrand.colors.rose[500], role: 'Restrained errors', usage: 'Use for destructive actions, errors, and critical validation.' }
   ],
@@ -110,7 +110,7 @@ export const brandGuide = {
       name: 'Geist Mono',
       role: 'Technical mono',
       stack: '"Geist Mono", "SFMono-Regular", ui-monospace, monospace',
-      sample: 'tokens.colors.coral = #F28564',
+      sample: `tokens.colors.coral[400] = ${happydesignsBrand.colors.coral[400]}`,
       notes: 'Use for code, token names, version labels, and compact metadata.'
     }
   ],

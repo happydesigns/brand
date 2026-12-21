@@ -35,12 +35,9 @@
 
 - `happydesigns-favicon.png` — PNG fallback for app icon and touch icon contexts.
 
-## Canonical logo colors
+## Color sources
 
-- Graphite: `#242423`
-- Warm White: `#FAF7F2`
-- Soft Peach: `#FFE4D4`
-- Coral: `#F28564`
+The SVG templates use `--hd-mark-*` properties supplied by `HDMark`. In-page marks follow the active theme. The layer generator resolves the brand tokens for standalone files in `public/logos`, including the inverse variants. The full symbol also supplies the favicon and PNG icons. The guide ZIP contains the standalone SVGs and the app icon.
 
 ## Notes
 
