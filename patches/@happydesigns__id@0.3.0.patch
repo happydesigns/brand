@@ -310,18 +310,6 @@ index 6a73668..851386c 100644
  }
  </style>
  
-diff --git a/studio/app/components/StudioColorMode.vue b/studio/app/components/StudioColorMode.vue
-index ad9685f..be1b4b1 100644
---- a/studio/app/components/StudioColorMode.vue
-+++ b/studio/app/components/StudioColorMode.vue
-@@ -20,6 +20,7 @@ function select(value: string | number) {
-     :model-value="model"
-     :items="modes"
-     :content="false"
-+    variant="pill"
-     color="neutral"
-     size="xs"
-     class="shrink-0"
 diff --git a/studio/app/components/StudioComponents.vue b/studio/app/components/StudioComponents.vue
 index c1c9199..09e428e 100644
 --- a/studio/app/components/StudioComponents.vue

@@ -19,7 +19,7 @@ ignoredBuiltDependencies:
   - vue-demi
 
 patchedDependencies:
-  '@happydesigns/id@0.2.5': patches/@happydesigns__id@0.2.5.patch
+  '@happydesigns/id@0.3.0': patches/@happydesigns__id@0.3.0.patch
   '@nuxt/content@3.17.0': patches/@nuxt__content@3.17.0.patch
 
   docus@5.15.1: patches/docus@5.15.1.patch

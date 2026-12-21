@@ -104,6 +104,52 @@ test('the guide keeps the selected template, syncs embedded mode and reuses the 
   expect(loads).toHaveLength(1)
 })
 
+test('Studio charts retain their data when changing presets', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#action').getByRole('link', { name: 'Open Brand Studio' }).click()
+  const studio = page.getByRole('dialog', { name: 'Brand Studio' }).frameLocator('iframe')
+  const picker = studio.getByRole('button', { name: 'Brand picker' })
+  const visitors = studio.getByRole('img', { name: 'Visitors per day' })
+  const goal = studio.getByRole('img', { name: 'Investment goal progress' })
+  const gallery = studio.locator('.component-gallery')
+  const tooltip = (name: string) => studio.getByRole('tooltip', { name, exact: true })
+  const primary = () => gallery.evaluate(el => getComputedStyle(el).getPropertyValue('--ui-primary'))
+
+  // On narrow screens the virtual gallery mounts each example on demand.
+  async function reveal(chart: typeof visitors) {
+    await expect.poll(async () => {
+      if (await chart.isVisible()) return true
+      await gallery.evaluate(el => el.scrollBy(0, el.clientHeight / 2))
+      return false
+    }, { intervals: [150] }).toBe(true)
+  }
+
+  async function checkData() {
+    await gallery.evaluate(el => el.scrollTo(0, 0))
+    await reveal(visitors)
+    await visitors.press('Home')
+    await expect(tooltip('Mon, Visitors 40')).toBeAttached()
+    await visitors.press('End')
+    await expect(tooltip('Sun, Visitors 72')).toBeAttached()
+    await visitors.blur()
+    await reveal(goal)
+    await goal.press('ArrowRight')
+    await expect(tooltip('Invested 24,000')).toBeAttached()
+    await goal.press('ArrowLeft')
+    await expect(tooltip('Remaining 6,000')).toBeAttached()
+    await goal.blur()
+  }
+
+  await expect(picker).toHaveText('happydesigns')
+  await checkData()
+  const original = await primary()
+  await picker.click()
+  await studio.getByRole('menuitem').filter({ hasText: 'Nuxt UI' }).first().click()
+  await expect(picker).toHaveText('Nuxt UI')
+  await expect.poll(primary).not.toBe(original)
+  await checkData()
+})
+
 test('a cold studio keeps the original gallery in place until the editor is ready', async ({ page }) => {
   let resume!: () => void
   const paused = new Promise<void>((resolve) => {
