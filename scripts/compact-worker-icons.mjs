@@ -1,11 +1,11 @@
-// Keep the complete Studio collections within the Pages Worker bundle limit.
+// Keep the complete Studio collections within the Worker bundle limit.
 import assert from 'node:assert/strict'
 import { readdir, rm, writeFile } from 'node:fs/promises'
 import { gzipSync } from 'node:zlib'
 
-const chunks = new URL('../.output/_worker.js/chunks/_/', import.meta.url)
+const chunks = new URL('../.output/server/chunks/_/', import.meta.url)
 const files = (await readdir(chunks)).filter(name => /^icons\d*\.mjs$/.test(name))
-assert(files.length, 'Expected Nitro icon chunks in the Pages build')
+assert(files.length, 'Expected Nitro icon chunks in the Worker build')
 
 for (const name of files) {
   const file = new URL(name, chunks)

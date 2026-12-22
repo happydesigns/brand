@@ -19,7 +19,7 @@
     "generate:layer": "node --experimental-strip-types scripts/generate-brand-layer.mjs",
     "prebuild": "pnpm generate:layer",
     "build": "nuxt build docs",
-    "build:pages": "NITRO_PRESET=cloudflare_pages pnpm build && node scripts/compact-pages-icons.mjs",
+    "build:worker": "NITRO_PRESET=cloudflare_module pnpm build && node scripts/compact-worker-icons.mjs",
     "prebuild:layer": "pnpm generate:layer",
     "prepack": "pnpm generate:layer",
     "build:layer": "nuxt build",

@@ -1,13 +1,19 @@
 {
   "name": "happydesigns-brand",
-  "pages_build_output_dir": "./.output",
+  "main": "./.output/server/index.mjs",
+  "no_bundle": true,
+  "find_additional_modules": true,
+  "rules": [{ "type": "ESModule", "globs": ["**/*.mjs"] }],
+  "assets": { "directory": "./.output/public", "binding": "ASSETS" },
+  "workers_dev": true,
+  "preview_urls": true,
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "happydesigns-brand",
-      "database_id": "0f53ae0d-68ea-46af-a87d-cd493ac38357"
+      "database_name": "happydesigns-brand-worker",
+      "database_id": "local-only"
     }
   ]
 }
