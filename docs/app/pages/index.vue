@@ -30,7 +30,9 @@ const guide = useHappydesignsGuide()
       :links="guideActions"
     >
       <template #headline>
-        <HDSectionLabel>happydesigns brand guide</HDSectionLabel>
+        <HDSectionLabel>
+          <span class="text-muted">happydesigns brand guide</span>
+        </HDSectionLabel>
       </template>
       <template #title>
         {{ guide.brand.claim.replace(/\.$/, '') }}<span class="text-(--guide-dot)">.</span>
