@@ -457,6 +457,7 @@ test('the header links to the repository and the footer keeps the direct contact
     await expect(repository).toHaveAttribute('href', 'https://github.com/happydesigns/brand')
     await expect(repository).toHaveAttribute('target', '_blank')
     const header = page.getByRole('banner')
+    await expect(header.getByRole('link', { name: /GitHub/i })).toHaveCount(1)
     const search = header.getByRole('button', { name: /Search/ })
     const mode = header.getByRole('button', { name: /Switch to/ })
     await repository.focus()
