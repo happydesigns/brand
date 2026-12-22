@@ -1,0 +1,37 @@
+name: Build Pages artifact
+
+on:
+  workflow_call:
+    inputs:
+      sha:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:pages
+        env:
+          NUXT_SITE_URL: https://brand.happydesigns.de
+          NODE_OPTIONS: --max-old-space-size=8192
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pages-${{ inputs.sha }}
+          path: .output/
+          if-no-files-found: error
+          retention-days: 2
+          overwrite: true
