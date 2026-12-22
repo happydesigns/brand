@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from the trusted main checkout immediately before Direct Upload.
+# Run from the trusted main checkout immediately before Worker upload.
 set -euo pipefail
 repo="repos/$GITHUB_REPOSITORY"
 [[ "$GITHUB_REPOSITORY" == happydesigns/brand && "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
@@ -19,12 +19,7 @@ case "$GITHUB_EVENT_NAME" in
           | select(.user.type == "User" and (.author_association | IN("OWNER","MEMBER","COLLABORATOR")))
           | .number ] | if length == 1 then .[0] else empty end')
     [[ "$number" =~ ^[1-9][0-9]*$ ]] || skip "No current trusted PR for this revision"
-    [[ "$PREVIEW_DB" =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]]
-    jq -e --arg db "$PREVIEW_DB" '
-      select(.d1_databases[0].database_id != $db)
-      | .d1_databases = [{binding:"DB",database_id:$db,database_name:"happydesigns-brand-preview"}]
-    ' wrangler.jsonc > "$RUNNER_TEMP/preview.json"
-    echo "branch=pr-$number" >> "$GITHUB_OUTPUT"
+    target="pr-$number"
     ;;
   release)
     tag=$(jq -er '.release.tag_name' "$GITHUB_EVENT_PATH")
@@ -39,7 +34,22 @@ case "$GITHUB_EVENT_NAME" in
     id=$(jq -er '.release.id' "$GITHUB_EVENT_PATH")
     latest=$(gh api "$repo/releases/latest" --jq .id)
     [[ "$id" == "$latest" ]] || skip "Not the latest published release"
-    echo "branch=main" >> "$GITHUB_OUTPUT"
+    target=main
     ;;
   *) exit 1 ;;
 esac
+
+# Bind pre-provisioned databases only. Keep the fallback Pages database isolated.
+uuid='^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+pages_db=0f53ae0d-68ea-46af-a87d-cd493ac38357
+[[ "$PRODUCTION_DB" =~ $uuid && "$PRODUCTION_DB" != "$pages_db" ]]
+if [[ "$target" == main ]]; then
+  jq --arg id "$PRODUCTION_DB" '.d1_databases[0].database_id = $id' wrangler.jsonc
+else
+  [[ "$PREVIEW_DB" =~ $uuid && "$PREVIEW_DB" != "$PRODUCTION_DB" && "$PREVIEW_DB" != "$pages_db" ]]
+  jq --arg id "$PREVIEW_DB" '
+    .previews.d1_databases = [{binding:"DB",database_id:$id,database_name:"happydesigns-brand-preview"}]
+    | del(.d1_databases)
+  ' wrangler.jsonc
+fi > "$RUNNER_TEMP/worker.json"
+echo "target=$target" >> "$GITHUB_OUTPUT"

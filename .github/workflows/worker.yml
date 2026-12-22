@@ -1,4 +1,4 @@
-name: Deploy Pages
+name: Deploy Worker
 
 on:
   workflow_call:
@@ -16,7 +16,7 @@ jobs:
     if: >-
       github.event_name == 'pull_request' ||
       (github.event_name == 'release' && !github.event.release.prerelease &&
-      !github.event.release.draft && vars.BRAND_PAGES_ENABLED == 'true')
+      !github.event.release.draft && vars.BRAND_WORKER_ENABLED == 'true')
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -31,20 +31,21 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build:pages
+      - run: pnpm build:worker
         env:
           NUXT_SITE_URL: https://brand.happydesigns.de
           NODE_OPTIONS: --max-old-space-size=8192
       # Keep hidden files excluded. Stage only the built site under a visible root.
-      - name: Stage the Pages site
+      - name: Stage the Worker site
         run: |
-          test -s .output/index.html
-          test -s .output/_worker.js/index.js
-          mv .output "$RUNNER_TEMP/pages"
+          test -s .output/public/index.html
+          test -s .output/server/index.mjs
+          mkdir "$RUNNER_TEMP/worker"
+          mv .output/{public,server} "$RUNNER_TEMP/worker/"
       - uses: actions/upload-artifact@v7
         with:
-          name: pages-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ${{ runner.temp }}/pages/
+          name: worker-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/worker/
           if-no-files-found: error
           retention-days: 2
           overwrite: true
@@ -52,7 +53,7 @@ jobs:
   upload:
     needs: build
     if: >-
-      !cancelled() && vars.BRAND_PAGES_ENABLED == 'true' &&
+      !cancelled() && vars.BRAND_WORKER_ENABLED == 'true' &&
       ((github.event_name == 'release' && needs.build.result == 'success') ||
       (github.event_name == 'workflow_run' &&
       github.event.workflow_run.event == 'pull_request' &&
@@ -64,11 +65,12 @@ jobs:
       contents: read
       pull-requests: read
       actions: read
-    environment: ${{ github.event_name == 'release' && 'pages-production' || 'pages-preview' }}
+    environment: ${{ github.event_name == 'release' && 'worker-production' || 'worker-preview' }}
     concurrency:
-      group: pages-${{ github.event_name }}-${{ github.event.workflow_run.head_branch || 'production' }}
+      group: worker-${{ github.event_name }}-${{ github.event.workflow_run.head_branch || 'production' }}
       cancel-in-progress: false
     env:
+      PRODUCTION_DB: ${{ vars.WORKER_PRODUCTION_D1_ID }}
       SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       # Only the deployment controls from main are trusted on this runner.
@@ -78,50 +80,53 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /.github/scripts/pages-target.sh
+            /.github/scripts/worker-target.sh
             /wrangler.jsonc
       - name: Select an eligible target
         id: eligible
         env:
           GH_TOKEN: ${{ github.token }}
-          PREVIEW_DB: ${{ vars.PAGES_PREVIEW_D1_ID }}
-        run: bash .github/scripts/pages-target.sh
+          PREVIEW_DB: ${{ vars.WORKER_PREVIEW_D1_ID }}
+        run: bash .github/scripts/worker-target.sh
       - uses: actions/setup-node@v6
-        if: steps.eligible.outputs.branch != ''
+        if: steps.eligible.outputs.target != ''
         with:
           node-version: 24
           package-manager-cache: false
-      - if: steps.eligible.outputs.branch != ''
+      - if: steps.eligible.outputs.target != ''
         run: npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund wrangler@4.177.0
       - uses: actions/download-artifact@v8
-        if: steps.eligible.outputs.branch != ''
+        if: steps.eligible.outputs.target != ''
         with:
           github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id || github.run_id }}
-          name: pages-${{ env.SOURCE_SHA }}
+          name: worker-${{ env.SOURCE_SHA }}
           path: .output
           digest-mismatch: error
       - name: Check current PR or release
-        if: steps.eligible.outputs.branch != ''
+        if: steps.eligible.outputs.target != ''
         id: target
         env:
           GH_TOKEN: ${{ github.token }}
-          PREVIEW_DB: ${{ vars.PAGES_PREVIEW_D1_ID }}
-        run: bash .github/scripts/pages-target.sh
-      - name: Direct Upload
-        if: steps.target.outputs.branch != ''
+          PREVIEW_DB: ${{ vars.WORKER_PREVIEW_D1_ID }}
+        run: bash .github/scripts/worker-target.sh
+      - name: Publish Worker
+        if: steps.target.outputs.target != ''
         env:
-          BRANCH: ${{ steps.target.outputs.branch }}
+          TARGET: ${{ steps.target.outputs.target }}
           CLOUDFLARE_ACCOUNT_ID: 943df8a3c8ce7270f9e8055afeaf6528
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
-          test -s .output/index.html
-          test -s .output/_worker.js/index.js
-          if [[ "$BRANCH" != main ]]; then cp "$RUNNER_TEMP/preview.json" wrangler.jsonc; fi
-          : "${CLOUDFLARE_API_TOKEN:?Missing Pages environment token}"
-          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/happydesigns-brand" |
-            jq -e '.success and .result.production_branch == "main"' >/dev/null
-          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy .output \
-            --project-name happydesigns-brand --branch "$BRANCH" --commit-hash "$SOURCE_SHA"
+          test -s .output/public/index.html
+          test -s .output/server/index.mjs
+          : "${CLOUDFLARE_API_TOKEN:?Missing Worker environment token}"
+          wrangler="$RUNNER_TEMP/cli/node_modules/.bin/wrangler"
+          cp "$RUNNER_TEMP/worker.json" wrangler.jsonc
+          if [[ "$GITHUB_EVENT_NAME" == release && "$TARGET" == main ]]; then
+            "$wrangler" deploy --config wrangler.jsonc --message "$SOURCE_SHA"
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_run && "$TARGET" =~ ^pr-[1-9][0-9]*$ ]]; then
+            "$wrangler" preview --config wrangler.jsonc --name "$TARGET" --ignore-base-config --message "$SOURCE_SHA"
+          else
+            exit 1
+          fi
