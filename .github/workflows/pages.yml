@@ -35,10 +35,16 @@ jobs:
         env:
           NUXT_SITE_URL: https://brand.happydesigns.de
           NODE_OPTIONS: --max-old-space-size=8192
+      # Keep hidden files excluded. Stage only the built site under a visible root.
+      - name: Stage the Pages site
+        run: |
+          test -s .output/index.html
+          test -s .output/_worker.js/index.js
+          mv .output "$RUNNER_TEMP/pages"
       - uses: actions/upload-artifact@v7
         with:
           name: pages-${{ github.event.pull_request.head.sha || github.sha }}
-          path: .output/
+          path: ${{ runner.temp }}/pages/
           if-no-files-found: error
           retention-days: 2
           overwrite: true
@@ -110,6 +116,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
+          test -s .output/index.html
+          test -s .output/_worker.js/index.js
           if [[ "$BRANCH" != main ]]; then cp "$RUNNER_TEMP/preview.json" wrangler.jsonc; fi
           : "${CLOUDFLARE_API_TOKEN:?Missing Pages environment token}"
           curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
