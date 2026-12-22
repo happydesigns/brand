@@ -59,7 +59,8 @@ export default defineNuxtConfig({
   },
 
   // Docus resolves edit links relative to the repository root.
-  appConfig: { github: { rootDir: 'docs' } },
+  // AppHeaderCTA places the repository link before the site controls.
+  appConfig: { github: { rootDir: 'docs', url: '' } },
   runtimeConfig: {
     idStudioSource: fileURLToPath(new URL('../src/brand/brand.studio.json', import.meta.url))
   },
