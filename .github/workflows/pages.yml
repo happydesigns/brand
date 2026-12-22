@@ -1,6 +1,7 @@
 name: Deploy Pages
 
 on:
+  workflow_call:
   workflow_run:
     workflows: [ci]
     types: [completed]
@@ -11,23 +12,46 @@ permissions:
   contents: read
 
 jobs:
-  release-build:
+  build:
     if: >-
-      github.event_name == 'release' && !github.event.release.prerelease &&
-      !github.event.release.draft && vars.BRAND_PAGES_ENABLED == 'true'
-    uses: ./.github/workflows/pages-build.yml
-    with:
-      sha: ${{ github.sha }}
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'release' && !github.event.release.prerelease &&
+      !github.event.release.draft && vars.BRAND_PAGES_ENABLED == 'true')
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:pages
+        env:
+          NUXT_SITE_URL: https://brand.happydesigns.de
+          NODE_OPTIONS: --max-old-space-size=8192
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pages-${{ github.event.pull_request.head.sha || github.sha }}
+          path: .output/
+          if-no-files-found: error
+          retention-days: 2
+          overwrite: true
 
   upload:
-    needs: release-build
+    needs: build
     if: >-
       !cancelled() && vars.BRAND_PAGES_ENABLED == 'true' &&
-      (needs.release-build.result == 'success' ||
+      ((github.event_name == 'release' && needs.build.result == 'success') ||
       (github.event_name == 'workflow_run' &&
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.actor.type == 'User' &&
+      github.event.workflow_run.path == '.github/workflows/ci.yml' &&
       github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     permissions:
@@ -44,7 +68,7 @@ jobs:
       # Only the deployment controls from main are trusted on this runner.
       - uses: actions/checkout@v6
         with:
-          ref: main
+          ref: refs/heads/main
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |

@@ -30,9 +30,9 @@ Keep the existing Direct Upload project `happydesigns-brand`. A merge to
 
 - A PR to main from a human member, owner or collaborator in this repository
   builds its exact head SHA without Cloudflare credentials. After CI succeeds,
-  a separate workflow on main checks that the PR is still open and current.
+  the Pages workflow on main checks that the PR is still open and current.
   Its preview alias is `https://pr-<number>.happydesigns-brand.pages.dev`.
-  Forks and bots get regular CI only. Previews are public.
+  Forks and bot PRs get regular CI only. Previews are public.
 - Publish a stable GitHub release from main with a protected `vX.Y.Z` tag
   and mark it Latest. The release event builds the tagged SHA. At upload,
   that SHA must still match the tag and belong to main. Both the highest
