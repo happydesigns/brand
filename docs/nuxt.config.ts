@@ -94,6 +94,7 @@ export default defineNuxtConfig({
   compatibilityDate: 'latest' as const,
 
   nitro: {
+    cloudflare: { nodeCompat: true },
     output: {
       dir: outputDir
     },
