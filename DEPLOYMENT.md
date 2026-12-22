@@ -1,6 +1,6 @@
 # Brand guide on Cloudflare Workers
 
-The guide, MCP endpoint and Studio share one Worker with static assets.
+Each Worker serves the guide, MCP endpoint and Studio with static assets.
 The existing Pages site remains a fallback. This workflow never updates it,
 changes DNS or publishes the Nuxt layer.
 
@@ -29,45 +29,36 @@ The checked-in database ID is a local placeholder.
   bots get ordinary CI. A separate runner uses trusted controls from main
   after successful CI. It accepts only current open PRs by members, owners
   and collaborators. It never runs the artifact or PR install scripts.
-- One shared [Worker Preview](https://developers.cloudflare.com/workers/previews/)
-  uses `wrangler preview --name review` with an explicit preview DB and
-  no dashboard base config. The public URL is
-  `https://review-happydesigns-brand.<subdomain>.workers.dev`.
-  The newest successful internal human PR run replaces this single review
-  slot. Do not use historical deployment URLs for comparisons. Nuxt Content
-  [shares tables across deployments](https://github.com/nuxt/content/issues/3926)
-  on one D1. Concurrent PR sites require separate databases.
-  Enable Preview URLs on workers.dev. Share the review URL only.
-  Production version URLs use production resources. Separate Workers per PR would require
-  extra lifecycle management.
+- The newest successful internal human PR run replaces one public review
+  slot at `https://happydesigns-brand-review.happydesigns-web.workers.dev`.
+  Review uploads are serialized. A slower, older run cannot reclaim the slot.
+  Use only this URL for review. Nuxt Content [shares tables across deployments](https://github.com/nuxt/content/issues/3926)
+  on one D1. Historical version URLs are disabled.
 - Production requires a newly published stable GitHub release from main with
   a protected `vX.Y.Z` tag. Both the highest stable version and GitHub's Latest
-  release must match. CI builds the tagged SHA. Uploads serialize per target
-  and recheck eligibility after downloading the artifact. Rebuild expired
-  artifacts after two days. Publishing with Actions' built-in GITHUB_TOKEN
-  does not trigger a release workflow.
+  release must match. Wait for successful main push CI on the exact tagged
+  SHA. Uploads serialize per target and recheck eligibility after downloading
+  the artifact. Rebuild expired artifacts after two days. Publishing with
+  Actions' built-in GITHUB_TOKEN does not trigger a release workflow.
 
 ## One-time setup before activation
 
-1. A Cloudflare administrator enables workers.dev in the happydesigns account.
-   Reserve the name `happydesigns-brand` and check it has no existing routes,
-   secrets or unrelated bindings. A first preview can create the parent Worker.
-   For an existing Worker, verify Preview URLs are enabled.
-   Create empty D1 databases named
-   `happydesigns-brand-worker` and `happydesigns-brand-preview`. Only the
-   review slot uses the latter. Keep production data out of previews. The workflow
-   rejects the fallback Pages database and matching Worker database IDs.
-2. A GitHub repository admin sets repository variable `WORKER_PRODUCTION_D1_ID`
-   and creates two protected environments. Limit `worker-preview` to branch
-   `main` (the trusted workflow_run ref), with environment variable
-   `WORKER_PREVIEW_D1_ID`. Limit `worker-production` to tags matching
-   `v*.*.*`. Restrict tag creation and changes to trusted maintainers.
-3. Use separate account-scoped tokens for the two environments. Store each
-   as an environment secret named `CLOUDFLARE_API_TOKEN`. Start with Workers
-   Scripts Edit on happydesigns only. This permission can change production
-   Workers too. The workflow binds existing D1 IDs and runs no D1 management,
-   DNS, zone, route or Pages commands. Verify resource access on first use.
-   See [Cloudflare's preview example](https://developers.cloudflare.com/workers/previews/examples/).
+| GitHub environment | Allowed ref | Worker | D1 binding `DB` |
+| --- | --- | --- | --- |
+| `worker-preview` | Branch `main` (trusted workflow_run) | `happydesigns-brand-review` | `happydesigns-brand-preview` |
+| `worker-production` | Tags `v*.*.*` | `happydesigns-brand` | `happydesigns-brand-worker` |
+
+1. In the happydesigns account, provision both Workers and databases above.
+   Keep both Workers free of unrelated routes, secrets and bindings.
+   The workflow rejects the fallback Pages database and matching D1 IDs.
+2. Protect the GitHub environments as shown. Restrict release tag creation
+   and changes to trusted maintainers. Set repository variable
+   `WORKER_PRODUCTION_D1_ID` and environment variable `WORKER_PREVIEW_D1_ID`
+   on `worker-preview` using the respective D1 IDs.
+3. Create two account-owned API tokens. Grant each [Editor on its specified Worker](https://developers.cloudflare.com/workers/authorization/workers/)
+   only. Store each as `CLOUDFLARE_API_TOKEN` in the matching GitHub environment.
+   Keep account-wide permissions and repository secrets out of this setup.
+   The workflow binds existing D1 IDs and runs no D1 management or DNS commands.
 4. Set repository variable `BRAND_WORKER_ENABLED=true` last. Check a new PR
    preview before publishing a new stable release via GitHub. Verify a cold
    guide route, search, Studio icons and ZIP export, and MCP tools on workers.dev.

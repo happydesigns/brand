@@ -12,14 +12,14 @@ skip() {
 case "$GITHUB_EVENT_NAME" in
   workflow_run)
     head=$(jq -er '.workflow_run.head_branch' "$GITHUB_EVENT_PATH")
-    # Closed, moved, fork and bot PRs must not update a preview alias.
+    # Closed, moved, fork and bot PRs must not update the review Worker.
     number=$(gh api --paginate "$repo/pulls?state=open&base=main&per_page=100" |
       jq -sr --arg repo "$GITHUB_REPOSITORY" --arg sha "$SOURCE_SHA" --arg head "$head" '
         [ .[][] | select(.head.repo.full_name == $repo and .head.ref == $head and .head.sha == $sha)
           | select(.user.type == "User" and (.author_association | IN("OWNER","MEMBER","COLLABORATOR")))
           | .number ] | if length == 1 then .[0] else empty end')
     [[ "$number" =~ ^[1-9][0-9]*$ ]] || skip "No current trusted PR for this revision"
-    # One native review slot. A slower older CI run must not replace a newer one.
+    # One shared review slot. A slower older CI run must not replace a newer one.
     run=$(jq -er '.workflow_run.run_number' "$GITHUB_EVENT_PATH")
     newest=$(gh api "$repo/actions/workflows/ci.yml/runs?event=pull_request&status=success&per_page=100" |
       jq -er --arg repo "$GITHUB_REPOSITORY" '
@@ -40,6 +40,9 @@ case "$GITHUB_EVENT_NAME" in
     id=$(jq -er '.release.id' "$GITHUB_EVENT_PATH")
     latest=$(gh api "$repo/releases/latest" --jq .id)
     [[ "$id" == "$latest" ]] || skip "Not the latest published release"
+    # Require the main push check for this exact release commit, not just PR CI.
+    gh api "$repo/actions/workflows/ci.yml/runs?event=push&branch=main&head_sha=$SOURCE_SHA&per_page=1" |
+      jq -e --arg sha "$SOURCE_SHA" '.workflow_runs[0] | .head_sha == $sha and .conclusion == "success"' >/dev/null
     target=main
     ;;
   *) exit 1 ;;
@@ -50,12 +53,19 @@ uuid='^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
 pages_db=0f53ae0d-68ea-46af-a87d-cd493ac38357
 [[ "$PRODUCTION_DB" =~ $uuid && "$PRODUCTION_DB" != "$pages_db" ]]
 if [[ "$target" == main ]]; then
-  jq --arg id "$PRODUCTION_DB" '.d1_databases[0].database_id = $id' wrangler.jsonc
+  worker=happydesigns-brand
+  database=happydesigns-brand-worker
+  id=$PRODUCTION_DB
 else
   [[ "$PREVIEW_DB" =~ $uuid && "$PREVIEW_DB" != "$PRODUCTION_DB" && "$PREVIEW_DB" != "$pages_db" ]]
-  jq --arg id "$PREVIEW_DB" '
-    .previews.d1_databases = [{binding:"DB",database_id:$id,database_name:"happydesigns-brand-preview"}]
-    | del(.d1_databases)
-  ' wrangler.jsonc
-fi > "$RUNNER_TEMP/worker.json"
+  worker=happydesigns-brand-review
+  database=happydesigns-brand-preview
+  id=$PREVIEW_DB
+fi
+
+# Both targets are standalone Workers. Never inherit another D1 binding.
+jq --arg worker "$worker" --arg db "$database" --arg id "$id" '
+  .name = $worker
+  | .d1_databases = [{binding:"DB", database_name:$db, database_id:$id}]
+' wrangler.jsonc > "$RUNNER_TEMP/worker.json"
 echo "target=$target" >> "$GITHUB_OUTPUT"

@@ -15,7 +15,7 @@ jobs:
   build:
     if: >-
       github.event_name == 'pull_request' ||
-      (github.event_name == 'release' && !github.event.release.prerelease &&
+      (github.event_name == 'release' && github.ref_type == 'tag' && !github.event.release.prerelease &&
       !github.event.release.draft && vars.BRAND_WORKER_ENABLED == 'true')
     permissions:
       contents: read
@@ -123,10 +123,10 @@ jobs:
           : "${CLOUDFLARE_API_TOKEN:?Missing Worker environment token}"
           wrangler="$RUNNER_TEMP/cli/node_modules/.bin/wrangler"
           cp "$RUNNER_TEMP/worker.json" wrangler.jsonc
-          if [[ "$GITHUB_EVENT_NAME" == release && "$TARGET" == main ]]; then
-            "$wrangler" deploy --config wrangler.jsonc --message "$SOURCE_SHA"
-          elif [[ "$GITHUB_EVENT_NAME" == workflow_run && "$TARGET" == review ]]; then
-            "$wrangler" preview --config wrangler.jsonc --name "$TARGET" --ignore-base-config --message "$SOURCE_SHA"
-          else
-            exit 1
-          fi
+          case "$GITHUB_EVENT_NAME:$TARGET" in
+            release:main) worker=happydesigns-brand ;;
+            workflow_run:review) worker=happydesigns-brand-review ;;
+            *) exit 1 ;;
+          esac
+          jq -e --arg worker "$worker" '.name == $worker' wrangler.jsonc >/dev/null
+          "$wrangler" deploy --config wrangler.jsonc --message "$SOURCE_SHA"
