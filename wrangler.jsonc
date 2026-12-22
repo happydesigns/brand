@@ -6,7 +6,7 @@
   "rules": [{ "type": "ESModule", "globs": ["**/*.mjs"] }],
   "assets": { "directory": "./.output/public", "binding": "ASSETS" },
   "workers_dev": true,
-  "preview_urls": true,
+  "preview_urls": false,
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "d1_databases": [
