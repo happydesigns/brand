@@ -33,7 +33,8 @@ The checked-in database ID is a local placeholder.
   use `wrangler preview --name pr-<number>` with an explicit preview DB and
   no dashboard base config. The public URL is
   `https://pr-<number>-happydesigns-brand.<subdomain>.workers.dev`.
-  Version URLs use production resources. Separate Workers per PR would require
+  Enable Preview URLs on workers.dev. Share the native PR URL only.
+  Production version URLs use production resources. Separate Workers per PR would require
   extra lifecycle management.
 - Production requires a newly published stable GitHub release from main with
   a protected `vX.Y.Z` tag. Both the highest stable version and GitHub's Latest
@@ -46,7 +47,9 @@ The checked-in database ID is a local placeholder.
 
 1. A Cloudflare administrator enables workers.dev in the happydesigns account.
    Reserve the name `happydesigns-brand` and check it has no existing routes,
-   secrets or unrelated bindings. Create empty D1 databases named
+   secrets or unrelated bindings. A first preview can create the parent Worker.
+   For an existing Worker, verify Preview URLs are enabled.
+   Create empty D1 databases named
    `happydesigns-brand-worker` and `happydesigns-brand-preview`. Previews
    share the latter. Keep production data out of previews. The workflow
    rejects the fallback Pages database and matching Worker database IDs.
