@@ -29,11 +29,15 @@ The checked-in database ID is a local placeholder.
   bots get ordinary CI. A separate runner uses trusted controls from main
   after successful CI. It accepts only current open PRs by members, owners
   and collaborators. It never runs the artifact or PR install scripts.
-- Native [Worker Previews](https://developers.cloudflare.com/workers/previews/)
-  use `wrangler preview --name pr-<number>` with an explicit preview DB and
+- One shared [Worker Preview](https://developers.cloudflare.com/workers/previews/)
+  uses `wrangler preview --name review` with an explicit preview DB and
   no dashboard base config. The public URL is
-  `https://pr-<number>-happydesigns-brand.<subdomain>.workers.dev`.
-  Enable Preview URLs on workers.dev. Share the native PR URL only.
+  `https://review-happydesigns-brand.<subdomain>.workers.dev`.
+  The newest successful internal human PR run replaces this single review
+  slot. Do not use historical deployment URLs for comparisons. Nuxt Content
+  [shares tables across deployments](https://github.com/nuxt/content/issues/3926)
+  on one D1. Concurrent PR sites require separate databases.
+  Enable Preview URLs on workers.dev. Share the review URL only.
   Production version URLs use production resources. Separate Workers per PR would require
   extra lifecycle management.
 - Production requires a newly published stable GitHub release from main with
@@ -50,8 +54,8 @@ The checked-in database ID is a local placeholder.
    secrets or unrelated bindings. A first preview can create the parent Worker.
    For an existing Worker, verify Preview URLs are enabled.
    Create empty D1 databases named
-   `happydesigns-brand-worker` and `happydesigns-brand-preview`. Previews
-   share the latter. Keep production data out of previews. The workflow
+   `happydesigns-brand-worker` and `happydesigns-brand-preview`. Only the
+   review slot uses the latter. Keep production data out of previews. The workflow
    rejects the fallback Pages database and matching Worker database IDs.
 2. A GitHub repository admin sets repository variable `WORKER_PRODUCTION_D1_ID`
    and creates two protected environments. Limit `worker-preview` to branch

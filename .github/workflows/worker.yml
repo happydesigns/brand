@@ -67,7 +67,7 @@ jobs:
       actions: read
     environment: ${{ github.event_name == 'release' && 'worker-production' || 'worker-preview' }}
     concurrency:
-      group: worker-${{ github.event_name }}-${{ github.event.workflow_run.head_branch || 'production' }}
+      group: worker-${{ github.event_name }}
       cancel-in-progress: false
     env:
       PRODUCTION_DB: ${{ vars.WORKER_PRODUCTION_D1_ID }}
@@ -125,7 +125,7 @@ jobs:
           cp "$RUNNER_TEMP/worker.json" wrangler.jsonc
           if [[ "$GITHUB_EVENT_NAME" == release && "$TARGET" == main ]]; then
             "$wrangler" deploy --config wrangler.jsonc --message "$SOURCE_SHA"
-          elif [[ "$GITHUB_EVENT_NAME" == workflow_run && "$TARGET" =~ ^pr-[1-9][0-9]*$ ]]; then
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_run && "$TARGET" == review ]]; then
             "$wrangler" preview --config wrangler.jsonc --name "$TARGET" --ignore-base-config --message "$SOURCE_SHA"
           else
             exit 1

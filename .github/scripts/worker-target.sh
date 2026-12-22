@@ -19,7 +19,13 @@ case "$GITHUB_EVENT_NAME" in
           | select(.user.type == "User" and (.author_association | IN("OWNER","MEMBER","COLLABORATOR")))
           | .number ] | if length == 1 then .[0] else empty end')
     [[ "$number" =~ ^[1-9][0-9]*$ ]] || skip "No current trusted PR for this revision"
-    target="pr-$number"
+    # One native review slot. A slower older CI run must not replace a newer one.
+    run=$(jq -er '.workflow_run.run_number' "$GITHUB_EVENT_PATH")
+    newest=$(gh api "$repo/actions/workflows/ci.yml/runs?event=pull_request&status=success&per_page=100" |
+      jq -er --arg repo "$GITHUB_REPOSITORY" '
+        [.workflow_runs[] | select(.head_repository.full_name == $repo and .actor.type == "User") | .run_number] | max')
+    [[ "$run" == "$newest" ]] || skip "A different CI run owns the review slot"
+    target=review
     ;;
   release)
     tag=$(jq -er '.release.tag_name' "$GITHUB_EVENT_PATH")
