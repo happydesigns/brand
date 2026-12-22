@@ -1,0 +1,127 @@
+name: Deploy Pages
+
+on:
+  workflow_call:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'release' && !github.event.release.prerelease &&
+      !github.event.release.draft && vars.BRAND_PAGES_ENABLED == 'true')
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:pages
+        env:
+          NUXT_SITE_URL: https://brand.happydesigns.de
+          NODE_OPTIONS: --max-old-space-size=8192
+      # Keep hidden files excluded. Stage only the built site under a visible root.
+      - name: Stage the Pages site
+        run: |
+          test -s .output/index.html
+          test -s .output/_worker.js/index.js
+          mv .output "$RUNNER_TEMP/pages"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pages-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/pages/
+          if-no-files-found: error
+          retention-days: 2
+          overwrite: true
+
+  upload:
+    needs: build
+    if: >-
+      !cancelled() && vars.BRAND_PAGES_ENABLED == 'true' &&
+      ((github.event_name == 'release' && needs.build.result == 'success') ||
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    environment: ${{ github.event_name == 'release' && 'pages-production' || 'pages-preview' }}
+    concurrency:
+      group: pages-${{ github.event_name }}-${{ github.event.workflow_run.head_branch || 'production' }}
+      cancel-in-progress: false
+    env:
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      # Only the deployment controls from main are trusted on this runner.
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/pages-target.sh
+            /wrangler.jsonc
+      - name: Select an eligible target
+        id: eligible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_DB: ${{ vars.PAGES_PREVIEW_D1_ID }}
+        run: bash .github/scripts/pages-target.sh
+      - uses: actions/setup-node@v6
+        if: steps.eligible.outputs.branch != ''
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - if: steps.eligible.outputs.branch != ''
+        run: npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund wrangler@4.177.0
+      - uses: actions/download-artifact@v8
+        if: steps.eligible.outputs.branch != ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id || github.run_id }}
+          name: pages-${{ env.SOURCE_SHA }}
+          path: .output
+          digest-mismatch: error
+      - name: Check current PR or release
+        if: steps.eligible.outputs.branch != ''
+        id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_DB: ${{ vars.PAGES_PREVIEW_D1_ID }}
+        run: bash .github/scripts/pages-target.sh
+      - name: Direct Upload
+        if: steps.target.outputs.branch != ''
+        env:
+          BRANCH: ${{ steps.target.outputs.branch }}
+          CLOUDFLARE_ACCOUNT_ID: 943df8a3c8ce7270f9e8055afeaf6528
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -s .output/index.html
+          test -s .output/_worker.js/index.js
+          if [[ "$BRANCH" != main ]]; then cp "$RUNNER_TEMP/preview.json" wrangler.jsonc; fi
+          : "${CLOUDFLARE_API_TOKEN:?Missing Pages environment token}"
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/happydesigns-brand" |
+            jq -e '.success and .result.production_branch == "main"' >/dev/null
+          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy .output \
+            --project-name happydesigns-brand --branch "$BRANCH" --commit-hash "$SOURCE_SHA"

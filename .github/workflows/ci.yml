@@ -65,3 +65,14 @@ jobs:
             playwright-report/
             .tmp/consumer/
           retention-days: 7
+
+  pages-preview:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !endsWith(github.event.pull_request.user.login, '[bot]')
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    uses: ./.github/workflows/pages.yml
