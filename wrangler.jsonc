@@ -1,10 +1,14 @@
 {
   "name": "happydesigns-brand",
-  "main": "./.output/server/index.mjs",
+  "main": "./.output/server/worker.mjs",
   "no_bundle": true,
   "find_additional_modules": true,
   "rules": [{ "type": "ESModule", "globs": ["**/*.mjs"] }],
-  "assets": { "directory": "./.output/public", "binding": "ASSETS" },
+  "assets": {
+    "directory": "./.output/public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/*", "!/_nuxt/*", "!/_og/*", "!/logos/*", "!/review-fonts/*", "!/id-studio/*"]
+  },
   "workers_dev": true,
   "preview_urls": false,
   "compatibility_date": "2026-12-01",
