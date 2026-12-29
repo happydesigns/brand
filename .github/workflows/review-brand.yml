@@ -1,0 +1,100 @@
+name: Review Brand PR 15
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SOURCE_SHA: c941dd0ca8b4e949832d6a2f344a6f32208c3b68
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'happydesigns/brand' && github.ref == 'refs/heads/main' &&
+      github.actor == 'janfrl' && github.triggering_actor == 'janfrl' &&
+      vars.BRAND_WORKER_ENABLED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:worker
+        env:
+          NUXT_SITE_URL: https://brand.happydesigns.de
+          NODE_OPTIONS: --max-old-space-size=8192
+      - run: |
+          mkdir site
+          mv .output/{server,public} wrangler.jsonc site/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: site/
+          if-no-files-found: error
+          retention-days: 1
+
+  review:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: worker-preview
+    concurrency:
+      group: worker-workflow_run
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund wrangler@4.177.0
+      - uses: actions/download-artifact@v8
+        with:
+          name: review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .output
+          digest-mismatch: error
+      - name: Verify the pinned entry point and review database
+        env:
+          PREVIEW_DB: ${{ vars.WORKER_PREVIEW_D1_ID }}
+        run: |
+          set -euo pipefail
+          test -s .output/server/worker.mjs
+          test -s .output/server/index.mjs
+          test -s .output/public/index.html
+          echo '09cf132e75bc1950e49538459ada8b142a20fa0cac9499f9b6d0b22cfdc66b3f  .output/wrangler.jsonc' | sha256sum -c -
+          # Only the pre-existing happydesigns-brand-preview D1 is eligible.
+          [[ "$(printf %s "$PREVIEW_DB" | sha256sum | cut -d' ' -f1)" == d87b79a8a66b062664da71709967b14d317f3b375ed25906889b2ee3e5b980a7 ]]
+          jq --arg db "$PREVIEW_DB" '
+            .name = "happydesigns-brand-review" |
+            .d1_databases = [{binding:"DB", database_name:"happydesigns-brand-preview", database_id:$db}]
+          ' .output/wrangler.jsonc > wrangler.jsonc
+          rm .output/wrangler.jsonc
+          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" deploy --dry-run --config wrangler.jsonc
+      - name: Require the reviewed PR head and its successful CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/happydesigns/brand/pulls/15 |
+            jq -e --arg sha "$SOURCE_SHA" '.state == "open" and .head.repo.full_name == "happydesigns/brand" and .head.sha == $sha and .base.ref == "main"'
+          gh api repos/happydesigns/brand/actions/runs/52396685871 |
+            jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .event == "pull_request" and .path == ".github/workflows/ci.yml" and .conclusion == "success"'
+      - name: Upload only to the review Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 943df8a3c8ce7270f9e8055afeaf6528
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_API_TOKEN:?Missing worker-preview token}"
+          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" deploy --config wrangler.jsonc --message "$SOURCE_SHA"
