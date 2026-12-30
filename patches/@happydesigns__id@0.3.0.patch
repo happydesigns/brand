@@ -1,5 +1,5 @@
 diff --git a/studio/app/components/BrandStudio.vue b/studio/app/components/BrandStudio.vue
-index 6a73668..851386c 100644
+index 6a73668..caebad7 100644
 --- a/studio/app/components/BrandStudio.vue
 +++ b/studio/app/components/BrandStudio.vue
 @@ -23,7 +23,7 @@
@@ -112,6 +112,15 @@ index 6a73668..851386c 100644
  ])
  const brandMenuItems = computed(() => {
    const search = brandSearch.value.trim().toLocaleLowerCase()
+@@ -355,7 +408,7 @@
+ const lastProjectKey = `${storageKey}:active`
+ const needsExport = computed(() => diffStudioDocuments(exported.value || baseline.value, draft.value).length > 0)
+ const sourcePath = computed(() => draft.value.brand.name === seed.brand.name ? config.idStudio?.sourcePath || 'brand.studio.json' : 'brand.studio.json')
+-const output = computed(() => exportTab.value === 'changes' ? JSON.stringify(changes.value, null, 2) : codeFormat.value === 'css' ? createStudioProject(draft.value)['app/assets/css/brand.css'] : JSON.stringify(draft.value, null, 2))
++const output = computed(() => exportTab.value === 'changes' ? JSON.stringify(changes.value, null, 2) : codeFormat.value === 'css' ? createStudioProject(previewTheme(draft.value))['app/assets/css/brand.css'] : JSON.stringify(draft.value, null, 2))
+ function setEditorBusy(value: boolean) {
+   editorBusy.value = value
+ }
 @@ -607,7 +660,7 @@
  }
  function send(frame: HTMLIFrameElement | undefined, doc: StudioDocument) {
@@ -142,6 +151,15 @@ index 6a73668..851386c 100644
    if (embedded.value && event.source === window.parent && event.origin === window.location.origin && event.data?.type === 'id-studio-embed-mode' && ['light', 'dark'].includes(event.data.mode)) {
      preference.value = event.data.mode
      return
+@@ -668,7 +735,7 @@
+   busy.value = true
+   error.value = ''
+   try {
+-    const archive = await exportStudioProject(draft.value, { packageAsset: config.idStudio?.packageAsset, guide: includeGuide.value })
++    const archive = await exportStudioProject(previewTheme(draft.value), { packageAsset: config.idStudio?.packageAsset, guide: includeGuide.value })
+     download(`${draft.value.brand.name}.zip`, archive, 'application/zip')
+     exported.value = clone(draft.value)
+     persist()
 @@ -687,7 +754,13 @@
    storedLocally.value = false
    try {

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { strFromU8, unzipSync } from 'fflate'
 import { test, expect, rgb } from './fixtures'
 import source from '../../src/brand/brand.studio.json' with { type: 'json' }
 
@@ -722,6 +724,46 @@ test('legacy drafts remap the error palette and keep explicit role overrides', a
     const value = (name: string) => css.getPropertyValue(name).trim().toLowerCase()
     return [value('--ui-error') === value('--color-blue-400'), value('--ui-info')]
   })).toEqual([true, '#abcdef'])
+})
+
+test('embedded Studio exports preview roles in the project and preserves editable JSON', async ({ page }) => {
+  const draft = structuredClone(source)
+  Object.assign(draft.theme.ui.colors, { error: 'blue', neutral: 'slate' })
+  draft.theme.cssVariables.dark['--ui-error'] = 'var(--color-rose-400)'
+  draft.theme.cssVariables.light['--ui-error'] = 'var(--color-rose-600)'
+  draft.theme.cssVariables.dark['--ui-bg'] = '#123456'
+  await page.addInitScript(({ baseline, draft }) => {
+    if (window !== window.top) return
+    localStorage.setItem('id-studio:project:2:legacy', JSON.stringify({ id: 'legacy', baseline, draft, updatedAt: Date.now() }))
+    localStorage.setItem('id-studio:1:@happydesigns/brand:active', 'legacy')
+  }, { baseline: source, draft })
+
+  await page.goto('/')
+  await page.locator('#action').getByRole('link', { name: 'Open Brand Studio' }).click()
+  const studio = page.getByRole('dialog', { name: 'Brand Studio' }).frameLocator('iframe')
+  await studio.getByRole('button', { name: 'Export', exact: true }).click()
+  async function download(format: string) {
+    const pending = page.waitForEvent('download')
+    await studio.getByRole('button', { name: 'Download ' + format }).click()
+    return readFileSync(await (await pending).path())
+  }
+
+  expect(JSON.parse((await download('JSON')).toString())).toEqual(draft)
+  const files = unzipSync(await download('ZIP'))
+  const project = JSON.parse(strFromU8(files['brand.studio.json']!))
+  expect(project.theme.ui.colors).toEqual(draft.theme.ui.colors)
+  expect(project.theme.cssVariables.dark['--ui-error']).toBe(source.theme.cssVariables.dark['--ui-error'])
+  expect(project.theme.cssVariables.light['--ui-error']).toBe(draft.theme.cssVariables.light['--ui-error'])
+  expect(project.theme.cssVariables.dark['--ui-bg']).toBe(draft.theme.cssVariables.dark['--ui-bg'])
+  expect(project.theme.cssVariables.light).not.toHaveProperty('--ui-bg')
+  const css = strFromU8(files['app/assets/css/brand.css']!)
+  expect(css).toContain('--ui-error: ' + source.theme.cssVariables.dark['--ui-error'])
+
+  await studio.getByRole('tab', { name: 'Code', exact: true }).click()
+  await studio.getByRole('combobox', { name: 'Code format' }).click()
+  await studio.getByRole('option', { name: 'CSS', exact: true }).click()
+  await expect(studio.getByRole('tabpanel').locator('pre')).toHaveText(css)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('id-studio:project:2:legacy')!).draft)).toEqual(draft)
 })
 
 test('Ember selection follows the new default with a level toolbar', async ({ page }) => {
