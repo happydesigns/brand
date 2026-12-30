@@ -140,6 +140,8 @@ The owned browser suite checks the production guide on desktop and mobile: insta
 
 Open `/studio?browse=true` for Components and Templates. Customize opens Brand, Palette, Typography and Appearance. Compare the draft with the applied brand, then use Changes to review it. In local development, Apply updates the connected `src/brand/brand.studio.json` after a revision check and regenerates the derived files. On the public site, download the source and run `pnpm generate:layer` after applying it in your checkout. New client brands start from New brand in the project menu.
 
+In the embedded guide, **Download JSON** preserves the editable draft for reopening in Studio. The CSS preview and **Download ZIP** use the color roles shown in the guide. The project includes its own resolved `brand.studio.json` so regeneration keeps those roles without rewriting the saved draft.
+
 The short guide keeps palette meaning, typography, logos and voice. Nuxt UI owns the component API documentation. Legacy component-family URLs redirect to the shared preview. The [Installation chapter](docs/content/docs/01.guide/08.installation.md) at `/docs/guide/installation` explains how to add the layer to a Nuxt UI project.
 
 ## Template previews
