@@ -16,6 +16,11 @@ wrangler deploy --dry-run --config wrangler.jsonc
 wrangler dev --local --config wrangler.jsonc
 ```
 
+With local Wrangler running, use `node scripts/verify-worker-indexing.mjs`
+to check both Host headers on loopback. Only `brand.happydesigns.de`
+should be indexed. The Worker handles prerendered HTML as well as SSR.
+Preview crawlers can read the noindex directive. This is not access control.
+
 Nitro's `cloudflare_module` preset generates the server in `.output/server`
 and static files in `.output/public`. Wrangler uploads the prebuilt modules.
 Node compatibility supports MCP and compressed Iconify collections. The
@@ -64,5 +69,5 @@ The checked-in database ID is a local placeholder.
    guide route, search, Studio icons and ZIP export, and MCP tools on workers.dev.
 
 A [Worker Custom Domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
-requires an active Cloudflare zone. DNS remains at IONOS. Connecting
+requires an active Cloudflare zone. Connecting
 `brand.happydesigns.de` is a separate decision.

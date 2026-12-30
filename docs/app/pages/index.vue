@@ -17,6 +17,7 @@ const linkLayout = 'gap-x-3 sm:gap-x-6 max-[22rem]:flex-col max-[22rem]:[&>a]:ju
 const showcaseTitle = 'Design in action'
 
 useSeoMeta({ title: 'Brand guide' })
+useHead({ link: [{ rel: 'canonical', href: withSiteUrl('/') }] })
 const { guideSurfaces, guideNavigation } = useAppConfig()
 const guide = useHappydesignsGuide()
 </script>
